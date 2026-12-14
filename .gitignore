@@ -1,7 +1,11 @@
-/node_modules
-/.next
-/out
-/build
+/client/node_modules/
+/client/.next/
+/client/out/
+/client/build/
 *.tsbuildinfo
 next-env.d.ts
 .env*
+!/server/.env.example
+/server/vendor/
+/server/auth.json
+/server/public/storage

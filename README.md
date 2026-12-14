@@ -1,20 +1,41 @@
 # LênTrình – học tiếng Anh A1 → C2
 
-Next.js (App Router) + TypeScript. Tiến độ lưu trong `localStorage`, không cần máy chủ dữ liệu.
+| Thư mục | Nội dung |
+| --- | --- |
+| `client/` | Frontend Next.js (App Router) và TypeScript |
+| `server/` | Backend Laravel 13 và PHP |
+
+Frontend hiện đọc bài học từ `client/data/` và lưu hồ sơ, tiến độ trong `localStorage`. Hai dự án chạy độc lập.
+
+## Frontend
+
+Cần Node.js 22.18 trở lên. Chạy từ thư mục gốc của repo.
 
 ```sh
-npm install
+cd client
+npm ci
 npm run dev      # http://localhost:3000
+```
+
+Trong `client/`, chạy các lệnh sau để kiểm tra và chạy bản production.
+
+```sh
 npm test         # kiểm tra nội dung bài học và logic chấm
 npm run lint
 npm run build && npm start
 ```
 
-| Thư mục | Nội dung |
-| --- | --- |
-| `app/` | Các trang (mỗi thư mục là một đường dẫn) |
-| `components/` | Thành phần giao diện; phần tương tác có `"use client"` |
-| `data/` | Bài học từng cấp độ |
-| `lib/` | Kiểu dữ liệu, lưu tiến độ, hàm chấm |
+Khi thêm bài học, thêm một mục vào `lessons` trong `client/data/<cấp>.ts` theo kiểu dữ liệu ở `client/lib/types.ts`, rồi chạy `npm test` trong `client/`.
 
-Thêm bài: thêm một mục vào `lessons` trong `data/<cấp>.ts` (định dạng xem `lib/types.ts`), rồi chạy `npm test`.
+## Backend
+
+Cần PHP 8.3 trở lên và Composer. Mở terminal khác tại thư mục gốc của repo. Thiết lập lần đầu bằng các lệnh sau.
+
+```sh
+cd server
+composer install
+cp -n .env.example .env
+php artisan key:generate
+```
+
+Chạy `php artisan serve` trong `server/`, rồi mở [trang kiểm tra Laravel](http://localhost:8000/up). Khi triển khai Laravel, đặt document root tại `server/public/`.
