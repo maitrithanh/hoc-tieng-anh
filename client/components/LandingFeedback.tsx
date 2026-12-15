@@ -1,5 +1,7 @@
 "use client";
 
+import { Textarea } from "./ui/textarea";
+
 import { useState, type SubmitEvent } from "react";
 import { useHydrated } from "@/lib/store";
 import StudyIcon from "./StudyIcon";
@@ -64,13 +66,13 @@ function FeedbackForm() {
         </div>
       </fieldset>
       <label className="feedback-comment" htmlFor="landing-comment">Nhận xét <span>Không bắt buộc</span></label>
-      <textarea id="landing-comment" rows={3} maxLength={MAX_COMMENT} placeholder="Điều bạn thích hoặc muốn cải thiện…" value={feedback.comment} onChange={(event) => {
+      <Textarea id="landing-comment" rows={3} maxLength={MAX_COMMENT} placeholder="Điều bạn thích hoặc muốn cải thiện…" value={feedback.comment} onChange={(event) => {
         setFeedback({ ...feedback, comment: event.target.value });
         setStatus("");
       }} />
-      <div className="row">
-        <button className="btn small" type="submit">Lưu góp ý</button>
-        <button className="btn ghost small" type="button" disabled={!feedback.rating} onClick={copy}>Sao chép</button>
+      <div className="row button-row">
+        <button className="btn" type="submit">Lưu góp ý</button>
+        <button className="btn ghost" type="button" disabled={!feedback.rating} onClick={copy}>Sao chép</button>
       </div>
       <p className="feedback-status" role="status">{status}</p>
     </form>

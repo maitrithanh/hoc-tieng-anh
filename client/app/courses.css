@@ -1,0 +1,71 @@
+@font-face {
+  font-family: "LênTrình Japanese";
+  src: url("/fonts/japanese.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LênTrình Korean";
+  src: url("/fonts/korean.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LênTrình Japanese Label";
+  src: url("/fonts/japanese-label.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LênTrình Korean Label";
+  src: url("/fonts/korean-label.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+[data-course="ja"].course-shell { font-family: var(--font-app), "LênTrình Japanese", system-ui, sans-serif; }
+[data-course="ko"].course-shell { font-family: var(--font-app), "LênTrình Korean", system-ui, sans-serif; }
+.language-native:lang(ja) { font-family: "LênTrình Japanese Label", sans-serif; }
+.language-native:lang(ko) { font-family: "LênTrình Korean Label", sans-serif; }
+
+[data-course] {
+  --course-paper: #e7f1df;
+  --course-glow: #f6efbe;
+  --course-ink: #206552;
+}
+[data-course="ja"] {
+  --course-paper: #f8e4dd;
+  --course-glow: #f4cba9;
+  --course-ink: #823926;
+  --primary: #964333; --primary-hover: #79352a; --primary-light: #f7e0d8; --primary-edge: #6f3025;
+  --bg: #f8f1eb; --page-glow: #f4ddd3; --surface: #fffaf5; --surface-light: #fffdf8; --sunken: #f5e9df;
+  --fg: #372a2c; --muted: #6c5552; --focus: #963e2c; --border: #65332930;
+}
+[data-course="ko"] {
+  --course-paper: #e0efeb;
+  --course-glow: #ece1f5;
+  --course-ink: #245d5a;
+  --primary: #226c68; --primary-hover: #1f5755; --primary-light: #dbeee7; --primary-edge: #164743;
+  --bg: #f0f5f3; --page-glow: #e6dff1; --surface: #fcfffc; --surface-light: #fff; --sunken: #e8f0ef;
+  --fg: #26383a; --muted: #4c6667; --focus: #225d5b; --border: #225d5b30;
+}
+[data-theme="dark"] [data-course] {
+  --course-paper: #203b2d;
+  --course-glow: #4d5734;
+  --course-ink: #bde8ad;
+}
+[data-theme="dark"] [data-course="ja"] {
+  --course-paper: #382622; --course-glow: #58352d; --course-ink: #ffbfac;
+  --primary: #f0a58d; --primary-hover: #ffc6b2; --primary-light: #492f28; --primary-edge: #975d4c; --on-primary: #351b14;
+  --bg: #211915; --page-glow: #37261e; --surface: #30241e; --surface-light: #392921; --sunken: #281d18;
+  --fg: #fff4eb; --muted: #dcc3b7; --focus: #ffc49d; --border: #ffddcb30;
+}
+[data-theme="dark"] [data-course="ko"] {
+  --course-paper: #203b39; --course-glow: #3c3656; --course-ink: #a6dfd4;
+  --primary: #91d5c7; --primary-hover: #b6e8dd; --primary-light: #284543; --primary-edge: #478b80; --on-primary: #152f2d;
+  --bg: #172124; --page-glow: #302940; --surface: #242f32; --surface-light: #2c383d; --sunken: #202a2d;
+  --fg: #f2f8f8; --muted: #bbcdce; --focus: #bcabeb; --border: #bae3da26;
+}
+.course-shell { min-height: 100vh; color: var(--fg); background: radial-gradient(ellipse at 80% 0, var(--page-glow), transparent 42rem), var(--bg); }
+[data-course="ja"] .home, [data-course="ko"] .home {
+  --hero-accent: var(--course-ink); --hero-back: var(--course-paper); --hero-glow: var(--course-glow);
+}

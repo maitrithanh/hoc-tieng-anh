@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LEVELS, allWords } from "../data/index.ts";
-import { norm, placement, similarity, speakerless, streak } from "../lib/text.ts";
+import { LEVELS, allWords, examQuestions, getLevels } from "../data/index.ts";
+import { ipaGroups, ipaListeningPairs } from "../data/ipa.ts";
+import { normalizeAnswer, norm, placement, similarity, speakerless, streak } from "../lib/text.ts";
 
 test("nội dung bài học đúng định dạng", () => {
   assert.equal(LEVELS.length, 6);
@@ -28,6 +29,49 @@ test("so đáp án", () => {
   assert.equal(similarity("I am from Vietnam", "I from Vietnam"), 0.75);
   assert.equal(similarity("hello", ""), 0);
   assert.equal(speakerless("Dr. Ha: True."), "True.");
+});
+
+test("bài thực hành nối tiếp bài cũ và có đủ bài luyện theo tình huống", () => {
+  for (const code of ["en", "ja", "ko"] as const) {
+    for (const level of getLevels(code)) {
+      assert.deepEqual(level.lessons.map((lesson) => lesson.id), [1, 2, 3, 4]);
+      const firstPractice = code === "en" ? 3 : 2;
+      assert.ok(level.lessons.slice(0, firstPractice).every((lesson) => !lesson.scenario));
+      assert.ok(level.lessons.slice(firstPractice).every((lesson) => lesson.scenario && lesson.v.length >= 2 && lesson.lq.length >= 2 && lesson.rq.length >= 2 && lesson.w.length >= 2));
+      assert.ok(examQuestions(level).length >= 20);
+    }
+  }
+});
+
+test("bảng IPA có 44 ký hiệu và bài nghe dùng các âm trong bảng", () => {
+  const symbols = new Set(ipaGroups.flatMap(({ sounds }) => sounds.map(([symbol]) => symbol)));
+  assert.equal(symbols.size, 44);
+  for (const pair of ipaListeningPairs) {
+    assert.ok(pair.focus.every((sound) => symbols.has(sound)));
+    assert.notEqual(pair.words[0][0], pair.words[1][0]);
+    const [first, second] = pair.words.map(([, transcript], index) => transcript.replace(pair.focus[index], "_"));
+    assert.equal(first, second);
+  }
+});
+
+test("bài Nhật và Hàn có nội dung riêng và được chấm bằng đúng bảng chữ", () => {
+  for (const language of ["ja", "ko"] as const) {
+    const [intro] = getLevels(language);
+    assert.ok(intro.lessons.length >= 2);
+    const script = language === "ja" ? /\p{Script=Hiragana}/u : /\p{Script=Hangul}/u;
+    for (const lesson of intro.lessons) {
+      assert.match(lesson.r, script);
+      assert.ok(lesson.q.length && lesson.lq.length && lesson.rq.length);
+      for (const [, choices] of [...lesson.q, ...lesson.lq, ...lesson.rq]) {
+        assert.equal(new Set(choices.split("|")).size, 3);
+      }
+    }
+    assert.ok(allWords(language).every(({ word, ex }) => word && script.test(ex)));
+  }
+  assert.equal(normalizeAnswer("お茶をください。", "ja"), "お茶をください");
+  assert.equal(similarity("お茶をください。", "水をください。", "ja") < 1, true);
+  assert.equal(similarity("물 주세요.", "물 주세요", "ko"), 1);
+  assert.equal(similarity("물 주세요.", "차 주세요", "ko") < 1, true);
 });
 
 test("xếp lớp", () => {

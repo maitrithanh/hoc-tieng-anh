@@ -3,7 +3,7 @@ import type { Level } from "../lib/types.ts";
 const level: Level = {
 id: "a1", band: "Cơ bản", name: "Người mới bắt đầu", goal: "Giới thiệu bản thân, nói về gia đình và một ngày của mình.",
 lessons: [
-{ t: "Chào hỏi và giới thiệu bản thân",
+{ id: 1, t: "Chào hỏi và giới thiệu bản thân",
 g: { h: "Động từ “to be”: am / is / are", x: "“To be” nghĩa là <b>là, thì, ở</b>. Tiếng Việt hay bỏ (“Tôi mệt”), nhưng tiếng Anh bắt buộc phải có: I <b>am</b> tired.", f: "I am · He / She / It is · You / We / They are",
   ex: [["I am a student.", "Tôi là học sinh."], ["She is from Hue.", "Cô ấy đến từ Huế."], ["Are you busy?", "Bạn có bận không?"]],
   m: "Đừng viết “I student”. Phải là “I am <b>a</b> student” (có cả am và a)." },
@@ -16,7 +16,7 @@ w: [["Tôi là sinh viên.", "I am a student."], ["Cô ấy đến từ Việt N
 p: ["Viết 3–5 câu giới thiệu bản thân: tên, tuổi, quê, công việc.", "Hi! My name is Linh. I am 19 years old. I am from Can Tho. I am a student."],
 q: [["I ___ a doctor.", "am|is|are|be", "Chủ ngữ I đi với am."], ["They ___ from Japan.", "are|is|am|be", "They đi với are."], ["___ he your brother?", "Is|Are|Am|Do", "Câu hỏi: đưa be lên đầu; he đi với is."], ["“Rất vui được gặp bạn” là:", "Nice to meet you.|How are you?|See you later.|Good night."], ["She ___ not at home.", "is|are|am|do", "Phủ định: is not (isn't)."]]
 },
-{ t: "Gia đình của tôi",
+{ id: 2, t: "Gia đình của tôi",
 g: { h: "Tính từ sở hữu và sở hữu cách ’s", x: "Muốn nói “của ai”, đặt tính từ sở hữu <b>trước</b> danh từ. Với tên người, thêm <b>’s</b>.", f: "my · your · his · her · its · our · their + danh từ / Nam’s house",
   ex: [["This is my mother.", "Đây là mẹ tôi."], ["His name is Nam.", "Tên anh ấy là Nam."], ["Lan’s father is a driver.", "Bố của Lan là tài xế."]],
   m: "his = của anh ấy, her = của cô ấy. Chọn theo <b>người sở hữu</b>, không theo vật được sở hữu." },
@@ -29,7 +29,7 @@ w: [["Đây là mẹ tôi.", "This is my mother.|This is my mom."], ["Tên cô �
 p: ["Viết 4–6 câu về gia đình bạn.", "There are four people in my family. My father is a farmer. My mother is a teacher. I have one brother. His name is Tuan."],
 q: [["This is Mary. ___ bag is red.", "Her|His|She|Its", "Mary là nữ → her."], ["We love ___ parents.", "our|we|us|ours", "Đứng trước danh từ dùng our."], ["___ is this? — It is Nam’s.", "Whose|Who|Who’s|What", "Whose = của ai."], ["“Con gái của con trai tôi” là my son’s ___", "daughter|son|sister|mother"], ["Tom has a dog. ___ name is Lucky.", "Its|It’s|His is|It", "Its = của nó; It’s = it is."]]
 },
-{ t: "Một ngày của tôi",
+{ id: 3, t: "Một ngày của tôi",
 g: { h: "Thì hiện tại đơn", x: "Dùng cho <b>thói quen</b> và <b>sự thật</b>. Với he / she / it, động từ thêm <b>-s / -es</b>. Câu phủ định và câu hỏi mượn <b>do / does</b>.", f: "S + V(s/es) · S + do/does not + V · Do/Does + S + V?",
   ex: [["I get up at six.", "Tôi dậy lúc 6 giờ."], ["He goes to work by bus.", "Anh ấy đi làm bằng xe buýt."], ["Does she like coffee?", "Cô ấy có thích cà phê không?"]],
   m: "Đã có <b>does</b> thì động từ trở về nguyên mẫu: “Does she like”, không phải “Does she likes”." },

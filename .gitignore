@@ -9,3 +9,4 @@ next-env.d.ts
 /server/vendor/
 /server/auth.json
 /server/public/storage
+/server/database/*.sqlite*

@@ -4,8 +4,7 @@ import Link from "next/link";
 export default function Brand() {
   return (
     <Link className="logo" href="/">
-      <Image src="/icon.svg" alt="" width={38} height={38} unoptimized />
-      <span>Lên<b>Trình</b></span>
+      <Image src="/brand/lentrinh-logo-transparent.webp" alt="LênTrình" width={168} height={56} unoptimized />
     </Link>
   );
 }

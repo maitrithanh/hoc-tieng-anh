@@ -3,7 +3,7 @@ import type { Level } from "../lib/types.ts";
 const level: Level = {
 id: "a2", band: "Cơ bản", name: "Sơ cấp", goal: "Kể chuyện đã qua, mua sắm, hỏi đường và nói về dự định.",
 lessons: [
-{ t: "Cuối tuần vừa rồi",
+{ id: 1, t: "Cuối tuần vừa rồi",
 g: { h: "Thì quá khứ đơn", x: "Kể việc <b>đã xảy ra và đã kết thúc</b>. Động từ thường thêm <b>-ed</b>; nhiều động từ bất quy tắc phải học thuộc (go → went).", f: "S + V-ed / V2 · S + did not + V · Did + S + V?",
   ex: [["I visited my grandparents yesterday.", "Hôm qua tôi thăm ông bà."], ["We went to the beach.", "Chúng tôi đã đi biển."], ["Did you see that film?", "Bạn đã xem phim đó chưa?"]],
   m: "Sau <b>did / didn’t</b> dùng động từ nguyên mẫu: “I didn’t go”, không phải “I didn’t went”." },
@@ -16,7 +16,7 @@ w: [["Hôm qua tôi đã đi làm.", "I went to work yesterday.|Yesterday I went
 p: ["Viết 5–7 câu kể về cuối tuần trước của bạn.", "Last weekend I stayed at home. On Saturday I cleaned my room and washed my clothes. In the evening I watched a film. On Sunday I met my friends and we drank coffee. I had a relaxing weekend."],
 q: [["She ___ to Hue last month.", "went|goes|go|gone", "last month → quá khứ; go → went."], ["I didn’t ___ him.", "see|saw|seen|seeing", "Sau didn't dùng nguyên mẫu."], ["___ you study last night?", "Did|Do|Were|Are", "Câu hỏi quá khứ dùng did."], ["Quá khứ của “buy” là:", "bought|buyed|brought|buid", "brought là quá khứ của bring."], ["They ___ very happy yesterday.", "were|was|are|did", "They → were."]]
 },
-{ t: "Mua sắm và hỏi giá",
+{ id: 2, t: "Mua sắm và hỏi giá",
 g: { h: "Danh từ đếm được / không đếm được: some, any, much, many", x: "Đếm được (apple → two apples) dùng <b>many</b>; không đếm được (rice, water, money) dùng <b>much</b>. <b>Some</b> cho câu khẳng định và lời mời, <b>any</b> cho phủ định và câu hỏi.", f: "How many + danh từ số nhiều? · How much + danh từ không đếm được?",
   ex: [["How much is this shirt?", "Cái áo này bao nhiêu tiền?"], ["I need some eggs.", "Tôi cần vài quả trứng."], ["We do not have any milk.", "Chúng ta không còn sữa."]],
   m: "money, information, advice <b>không</b> có số nhiều: không viết “informations”." },
@@ -29,7 +29,7 @@ w: [["Cái này bao nhiêu tiền?", "How much is this?|How much is it?"], ["Tô
 p: ["Viết một đoạn hội thoại ngắn mua một món đồ.", "A: Excuse me, how much are these shoes? B: They are thirty dollars. A: Can I try them on? B: Of course. A: They fit well. I will take them."],
 q: [["How ___ water do you drink?", "much|many|long|any", "water không đếm được."], ["There aren’t ___ apples.", "any|some|much|a", "Phủ định dùng any."], ["How ___ people are there?", "many|much|any|lot", "people đếm được."], ["Would you like ___ tea?", "some|any|many|a", "Lời mời dùng some."], ["Trái nghĩa với “cheap”:", "expensive|small|free|new"]]
 },
-{ t: "Dự định tương lai",
+{ id: 3, t: "Dự định tương lai",
 g: { h: "be going to và will", x: "<b>be going to</b>: việc đã định trước. <b>will</b>: quyết định ngay lúc nói, lời hứa, dự đoán.", f: "S + am/is/are going to + V · S + will + V",
   ex: [["I am going to visit Japan next year.", "Năm sau tôi định đi Nhật."], ["It is very hot. I will open the window.", "Nóng quá, để tôi mở cửa sổ."], ["I will call you tonight.", "Tối nay tôi sẽ gọi bạn."]],
   m: "Không viết “I will to go”. Sau will là động từ nguyên mẫu không “to”." },

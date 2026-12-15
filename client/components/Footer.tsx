@@ -1,18 +1,37 @@
 import Link from "next/link";
+import { coursePath, type Language } from "@/lib/languages";
 import Brand from "./Brand";
 
-export default function Footer() {
+export default function Footer({ language }: { language: Language }) {
+  const href = (path: string) => coursePath(language.code, path);
   return (
-    <footer>
+    <footer className="course-footer">
       <div className="wrap cols">
         <div>
           <Brand />
-          <p>Học tiếng Anh từng bậc, từ A1 đến C2. Tiến độ lưu ngay trên máy bạn.</p>
-          <Link href="/#gop-y">Góp ý</Link>
+          <p>{language.name} · {language.range}</p>
+          <Link href={href("#gop-y")}>Góp ý</Link>
         </div>
-        <div><h4>Học</h4><Link href="/lo-trinh">Lộ trình</Link><Link href="/tu-vung">Từ vựng</Link><Link href="/ngu-phap">Ngữ pháp</Link></div>
-        <div><h4>Kiểm tra</h4><Link href="/bai-thi/xep-lop">Thi xếp lớp</Link><Link href="/bai-thi">Thi cuối cấp độ</Link><Link href="/tien-do">Tiến độ của tôi</Link></div>
-        <div><h4>Cấp độ</h4><Link href="/cap-do/a1">A1 – A2 Cơ bản</Link><Link href="/cap-do/b1">B1 – B2 Trung cấp</Link><Link href="/cap-do/c1">C1 – C2 Nâng cao</Link></div>
+        <div>
+          <h4>Học</h4>
+          <Link href={href("/lo-trinh")}>Lộ trình</Link>
+          <Link href={href("/tu-vung")}>Từ vựng</Link>
+          <Link href={href("/ngu-phap")}>Ngữ pháp</Link>
+        </div>
+        <div>
+          <h4>Kiểm tra</h4>
+          {language.placement && <Link href={href("/bai-thi/xep-lop")}>Thi xếp lớp</Link>}
+          <Link href={href("/bai-thi")}>Bài thi</Link>
+          <Link href={href("/tien-do")}>Tiến độ của tôi</Link>
+        </div>
+        <div>
+          <h4>Ngôn ngữ</h4>
+          <Link href="/">Chọn ngôn ngữ học</Link>
+        </div>
+      </div>
+      <div className="wrap course-footer-mobile">
+        <Link href={href("#gop-y")}>Góp ý</Link>
+        <Link href="/">Đổi ngôn ngữ</Link>
       </div>
     </footer>
   );

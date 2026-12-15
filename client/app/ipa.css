@@ -1,0 +1,154 @@
+.ipa-hero {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: minmax(0, 1fr) clamp(170px, 36vw, 395px);
+  overflow: clip;
+  padding-block: clamp(12px, 2vw, 22px);
+  background:
+    radial-gradient(ellipse at 78% 90%, var(--course-glow), transparent 54%),
+    linear-gradient(110deg, var(--surface-light) 28%, var(--course-paper));
+}
+.ipa-hero p { max-width: 34ch; margin-block: 8px; color: var(--muted); }
+.ipa-chart-link { display: inline-flex; align-items: center; gap: 5px; min-height: var(--control-size); font-weight: 750; }
+.ipa-chart-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ipa-hero-art { position: relative; isolation: isolate; }
+.ipa-hero-art::before,
+.ipa-hero-art::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 18% 3%;
+  border: 1px solid color-mix(in srgb, var(--course-ink) 16%, transparent);
+  border-radius: 50%;
+  transform: rotate(-10deg);
+}
+.ipa-hero-art::after { inset: 25% 7%; transform: rotate(12deg); }
+.ipa-hero-art img {
+  filter: drop-shadow(0 8px 8px #2a3d2b26);
+  animation: ipa-paper-arrive .72s ease-out both;
+}
+@keyframes ipa-paper-arrive {
+  0% { transform: perspective(540px) rotateY(-16deg) rotate(-4deg) translateY(5px); }
+  65% { transform: perspective(540px) rotateY(4deg) rotate(1deg) translateY(-4px); }
+  100% { transform: none; }
+}
+
+.ipa-practice-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(18px, 4vw, 32px);
+}
+
+.ipa-practice-grid > section { padding-block: 0; }
+.ipa-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 62px; }
+.ipa-section-heading h2 { margin: 0; }
+.ipa-section-heading img { display: block; flex: none; width: 84px; height: 58px; object-fit: contain; }
+#ipa-chart-title { scroll-margin-top: calc(var(--mobile-header, 74px) + 12px); }
+
+.ipa-listen-card {
+  position: relative;
+  overflow: clip;
+  background: radial-gradient(ellipse at top right, var(--course-paper), transparent 75%), var(--surface);
+}
+.ipa-listen-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 32px;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, var(--surface-light), var(--course-paper));
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.ipa-listen-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+.ipa-symbol { font-family: Arial, sans-serif; }
+.ipa-word-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.ipa-word-choice { display: grid; justify-items: start; gap: 2px; text-align: start; }
+.ipa-word-choice .ipa-symbol { font-size: .82rem; font-weight: 500; }
+.ipa-word-choice[data-result="right"] { --btn-face: var(--ok-bg); --btn-ink: var(--ok); opacity: 1; animation: ipa-paper-affirm .4s ease-out; }
+.ipa-word-choice[data-result="wrong"] { --btn-face: var(--bad-bg); --btn-ink: var(--bad); opacity: 1; }
+.ipa-listen-feedback { margin-top: 14px; }
+.ipa-listen-actions { margin-top: 8px; gap: 8px; }
+@keyframes ipa-paper-affirm {
+  45% { transform: translateY(-3px) rotate(-1.5deg); }
+  72% { transform: rotate(.7deg); }
+}
+
+.ipa-chart details {
+  --ipa-tint: #8bcabb;
+  --ipa-sheet: color-mix(in srgb, var(--ipa-tint) 22%, var(--surface));
+  --ipa-fold: color-mix(in srgb, var(--ipa-tint) 40%, var(--surface));
+  padding: 0;
+  overflow: clip;
+}
+.ipa-chart details[data-group="diphthongs"] { --ipa-tint: #b8a4eb; }
+.ipa-chart details[data-group="consonants"] { --ipa-tint: #efbe79; }
+.ipa-chart details:first-child { margin-top: 0; }
+.ipa-chart summary {
+  display: grid;
+  grid-template-columns: clamp(52px, 15vw, 82px) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 67px;
+  padding: 3px 14px;
+  background: linear-gradient(110deg, var(--ipa-sheet), var(--surface));
+  list-style: none;
+}
+.ipa-chart summary::-webkit-details-marker { display: none; }
+.ipa-chart summary:focus-visible { outline-offset: -4px; }
+.ipa-chart summary img { display: block; width: 100%; height: 60px; object-fit: contain; filter: drop-shadow(0 3px 3px #2b27341a); }
+.ipa-chart summary small { display: block; font-weight: 600; }
+.ipa-group-arrow { color: var(--primary); transition: transform .2s ease-out; }
+.ipa-chart details[open] .ipa-group-arrow { transform: rotate(180deg); }
+.ipa-sound-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 10px;
+  list-style: none;
+}
+.ipa-sound-card {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  align-content: center;
+  width: 100%;
+  min-height: 88px;
+  padding: 8px 9px;
+  overflow: clip;
+  border: 1px solid color-mix(in srgb, var(--ipa-tint) 25%, var(--border));
+  border-radius: 12px 12px 5px 12px;
+  background: linear-gradient(138deg, var(--surface-light), var(--ipa-sheet));
+  box-shadow: 0 2px 0 var(--ipa-fold);
+  color: var(--fg);
+  font: inherit;
+  line-height: 1.2;
+  text-align: start;
+  cursor: pointer;
+}
+.ipa-sound-card:hover { border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); }
+.ipa-sound-card::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 13px;
+  aspect-ratio: 1;
+  background: var(--ipa-fold);
+  clip-path: polygon(0 100%, 100% 0, 0 0);
+  border-radius: 3px 0 0;
+}
+.ipa-sound-card strong { color: var(--primary); font-size: 1.2rem; }
+.ipa-sound-card b { font-size: .875rem; }
+.ipa-sound-card .ipa { font-size: .75rem; }
+.ipa-sound-icon { position: absolute; inset: 9px 8px auto auto; color: var(--primary); }
+
+@media (max-width: 780px) {
+  .ipa-hero { grid-template-columns: minmax(0, 1fr) clamp(105px, 34vw, 190px); margin-bottom: 12px; }
+  .ipa-hero h1 { font-size: clamp(1.35rem, 5vw, 1.85rem); }
+  .ipa-hero p { font-size: .85rem; line-height: 1.4; }
+  .ipa-practice-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 420px) { .ipa-sound-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

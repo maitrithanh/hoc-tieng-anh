@@ -1,4 +1,5 @@
 import type { Progress } from "./store";
+import { LANGUAGES, type LanguageCode } from "./languages.ts";
 
 const GUEST_KEY = "lentrinh";
 const PREFIX = "lentrinh:profile:";
@@ -45,18 +46,21 @@ export function currentProgressKey() {
   return GUEST_KEY;
 }
 
-export function loadProgress(key: string): Partial<Progress> {
-  if (key !== GUEST_KEY) return readProfile(key)?.progress ?? {};
+export const progressStorageKey = (key: string, language: LanguageCode) =>
+  language === "en" ? key : `lentrinh:course:${language}:${key}`;
+
+export function loadProgress(key: string, language: LanguageCode = "en"): Partial<Progress> {
+  if (language === "en" && key !== GUEST_KEY) return readProfile(key)?.progress ?? {};
   try {
-    return JSON.parse(localStorage.getItem(key) ?? "{}") ?? {};
+    return JSON.parse(localStorage.getItem(progressStorageKey(key, language)) ?? "{}") ?? {};
   } catch {
     return {};
   }
 }
 
-export function saveProgress(key: string, progress: Progress) {
-  if (key === GUEST_KEY) {
-    localStorage.setItem(key, JSON.stringify(progress));
+export function saveProgress(key: string, progress: Progress, language: LanguageCode = "en") {
+  if (key === GUEST_KEY || language !== "en") {
+    localStorage.setItem(progressStorageKey(key, language), JSON.stringify(progress));
     return;
   }
   const profile = readProfile(key);
@@ -84,6 +88,20 @@ export function createProfile(name: string) {
   const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) => byte.toString(16).padStart(2, "0")).join("");
   const key = `${PREFIX}${id}`;
   const progress = profiles.length === 0 ? loadProgress(GUEST_KEY) : {};
+  if (profiles.length === 0) {
+    const inherited = LANGUAGES.filter(({ code }) => code !== "en")
+      .map(({ code }) => [progressStorageKey(key, code), loadProgress(GUEST_KEY, code)] as const);
+    try {
+      for (const [courseKey, courseProgress] of inherited) {
+        if (Object.keys(courseProgress).length) localStorage.setItem(courseKey, JSON.stringify(courseProgress));
+      }
+      localStorage.setItem(key, JSON.stringify({ name: cleaned, progress }));
+    } catch (error) {
+      for (const [courseKey] of inherited) localStorage.removeItem(courseKey);
+      throw error;
+    }
+    return key;
+  }
   localStorage.setItem(key, JSON.stringify({ name: cleaned, progress }));
   return key;
 }

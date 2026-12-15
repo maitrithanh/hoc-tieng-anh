@@ -2,7 +2,9 @@
 export type Question = [string, string, string?];
 
 export type Lesson = {
+  id: number; // Mã cố định trong cấp độ, không đổi khi sắp xếp lại bài.
   t: string; // tên bài
+  scenario?: string;
   g: { h: string; x: string; f: string; ex: [string, string][]; m: string }; // ngữ pháp (x, m cho phép HTML)
   v: string[]; // "từ|phiên âm|nghĩa|ví dụ"
   d: string[]; // hội thoại "Tên: câu"

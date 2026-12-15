@@ -3,7 +3,7 @@ import type { Level } from "../lib/types.ts";
 const level: Level = {
 id: "b1", band: "Trung cấp", name: "Trung cấp", goal: "Nói về trải nghiệm, nêu điều kiện và xử lý tình huống công việc hằng ngày.",
 lessons: [
-{ t: "Những trải nghiệm đã có",
+{ id: 1, t: "Những trải nghiệm đã có",
 g: { h: "Thì hiện tại hoàn thành", x: "Nối quá khứ với hiện tại: trải nghiệm (không nói khi nào), việc vừa xong, hoặc kéo dài đến giờ. Nếu có mốc thời gian đã qua (yesterday, in 2020) thì dùng <b>quá khứ đơn</b>.", f: "S + have/has + V3 (+ since mốc / for khoảng thời gian)",
   ex: [["I have been to Korea twice.", "Tôi đã đến Hàn Quốc hai lần."], ["She has worked here since 2021.", "Cô ấy làm ở đây từ 2021."], ["Have you finished yet?", "Bạn xong chưa?"]],
   m: "Không viết “I have seen him yesterday”. Đúng: “I saw him yesterday”." },
@@ -16,7 +16,7 @@ w: [["Tôi chưa bao giờ ăn sushi.", "I have never eaten sushi."], ["Cô ấy
 p: ["Viết 80–100 từ về một trải nghiệm đáng nhớ.", "I have had many memorable experiences, but the best one was my first solo trip to Da Lat. I had never travelled alone before, so I felt nervous. I got lost on the first day and had to ask strangers for help. They were very kind. Since then, I have become more confident, and I have already planned my next trip."],
 q: [["I ___ this film three times.", "have seen|saw|am seeing|see", "Đếm số lần tính đến nay."], ["He has lived here ___ 2019.", "since|for|from|in", "2019 là mốc thời gian."], ["We ___ him last night.", "met|have met|has met|meet", "last night → quá khứ đơn."], ["Have you ___ been to Paris?", "ever|yet|since|already not", "ever = đã từng."], ["She ___ just left.", "has|have|is|did", "She → has."]]
 },
-{ t: "Nếu… thì…",
+{ id: 2, t: "Nếu… thì…",
 g: { h: "Câu điều kiện loại 1 và loại 2", x: "<b>Loại 1</b>: điều có thể xảy ra. <b>Loại 2</b>: giả định không có thật ở hiện tại hoặc khó xảy ra.", f: "Loại 1: If + hiện tại, will + V · Loại 2: If + quá khứ, would + V",
   ex: [["If it rains, we will stay home.", "Nếu trời mưa, chúng ta sẽ ở nhà."], ["If I had more time, I would learn the guitar.", "Nếu có nhiều thời gian hơn, tôi sẽ học guitar."], ["If I were you, I would apply.", "Nếu là bạn, tôi sẽ nộp đơn."]],
   m: "Không đặt <b>will</b> trong mệnh đề if: “If it <b>rains</b>”, không phải “If it will rain”." },
@@ -29,7 +29,7 @@ w: [["Nếu trời mưa, tôi sẽ đi taxi.", "If it rains, I will take a taxi.
 p: ["Nếu được nghỉ một năm, bạn sẽ làm gì? (80–100 từ)", "If I had a free year, I would travel around Southeast Asia. I would start in Laos because it is quiet and not too expensive. If I had enough money, I would take a cooking class in Thailand. I would also keep a diary in English. If I did that every day, my writing would improve a lot."],
 q: [["If you ___ hard, you will pass.", "study|will study|studied|would study", "Loại 1."], ["If I ___ a bird, I would fly.", "were|am|will be|have been", "Loại 2, giả định."], ["If she had a car, she ___ drive to work.", "would|will|does|has", "had → would."], ["You won’t get in ___ you have a ticket.", "unless|if|when|because", "unless = if not."], ["We will call you if there ___ any news.", "is|will be|would be|were", "Không dùng will sau if."]]
 },
-{ t: "Công sở: được làm và bị làm",
+{ id: 3, t: "Công sở: được làm và bị làm",
 g: { h: "Câu bị động", x: "Dùng khi <b>hành động hoặc vật chịu tác động</b> quan trọng hơn người làm. Thêm “by …” nếu cần nói ai làm.", f: "S + be (chia theo thì) + V3",
   ex: [["The report is written every Friday.", "Báo cáo được viết vào thứ Sáu hằng tuần."], ["The meeting was cancelled.", "Cuộc họp đã bị huỷ."], ["The files will be sent tomorrow.", "Các tệp sẽ được gửi ngày mai."]],
   m: "Đừng quên <b>be</b>: “The office was built in 2010”, không phải “The office built in 2010”." },

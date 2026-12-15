@@ -2,21 +2,39 @@
 
 import Image from "next/image";
 import { achievementSummary } from "@/lib/achievements";
-import { resetProgress, useProgress } from "@/lib/store";
-import { streak } from "@/lib/text";
+import { useProgressActions, useProgress } from "@/lib/store";
 import LevelCards from "./LevelCards";
+import StudyHabit from "./StudyHabit";
+
+type Badge = ReturnType<typeof achievementSummary>["badges"][number];
+
+function BadgeGrid({ badges, bestStreak }: { badges: Badge[]; bestStreak: number }) {
+  return (
+    <ul className="grid badge-grid" role="list">
+      {badges.map((badge) => (
+        <li className={`card badge${"target" in badge ? " streak-badge" : ""}`} data-earned={badge.earned} key={badge.id}>
+          <Image src={`/badges/${badge.id}.webp`} alt="" width={100} height={100} unoptimized />
+          <h3>{badge.name}</h3>
+          <p>{badge.goal}</p>
+          <span className="tag">{badge.earned ? "Đã đạt" : "target" in badge ? `${bestStreak}/${badge.target} ngày` : "Chưa đạt"}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function ProgressView({ levels }: { levels: Parameters<typeof LevelCards>[0]["levels"] }) {
+  const { resetProgress } = useProgressActions();
   const p = useProgress();
-  const { completed, passed, badges } = achievementSummary(p);
+  const { completed, passed, bestStreak, generalBadges, streakBadges, badges } = achievementSummary(p);
   const stats: [number, string][] = [
-    [streak(p.days), "ngày liên tiếp"],
     [completed, "bài hoàn thành"],
     [Object.keys(p.known).length, "từ đã thuộc"],
     [passed, "cấp độ đã thi đạt"],
   ];
   return (
     <>
+      <StudyHabit />
       <div className="grid stats">
         {stats.map(([n, label]) => <div className="card" key={label}><b>{n}</b>{label}</div>)}
       </div>
@@ -25,25 +43,19 @@ export default function ProgressView({ levels }: { levels: Parameters<typeof Lev
           <h2 id="achievements-title">Huy hiệu thành tích</h2>
           <p className="ipa">Đã đạt {badges.filter((badge) => badge.earned).length}/{badges.length}</p>
         </div>
-        <ul className="grid badge-grid" role="list">
-          {badges.map(({ id, name, goal, earned }) => (
-            <li className="card badge" data-earned={earned} key={id}>
-              <Image src={`/badges/${id}.webp`} alt="" width={100} height={100} unoptimized />
-              <h3>{name}</h3>
-              <p>{goal}</p>
-              <span className="tag">{earned ? "Đã đạt" : "Chưa đạt"}</span>
-            </li>
-          ))}
-        </ul>
+        <h3 className="badge-group-heading">Chuỗi ngày học</h3>
+        <BadgeGrid badges={streakBadges} bestStreak={bestStreak} />
+        <h3 className="badge-group-heading">Lộ trình và bài luyện</h3>
+        <BadgeGrid badges={generalBadges} bestStreak={bestStreak} />
       </section>
       <section><h2>Tiến độ từng cấp độ</h2><LevelCards levels={levels} /></section>
       <button
         className="btn ghost"
         onClick={() => {
-          if (confirm("Xoá toàn bộ tiến độ và bài viết đã lưu?")) resetProgress();
+          if (confirm("Xoá tiến độ và bài viết của khóa này?")) resetProgress();
         }}
       >
-        Xoá toàn bộ tiến độ
+        Xoá tiến độ khóa này
       </button>
     </>
   );

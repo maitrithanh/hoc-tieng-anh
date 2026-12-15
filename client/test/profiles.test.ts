@@ -25,19 +25,26 @@ test("hồ sơ đầu tiên kế thừa tiến độ khách và mỗi hồ sơ l
   }
 
   const guest = currentProgressKey();
-  const original: Progress = { done: { "a1-0": true }, tests: {}, known: {}, writing: {}, days: [] };
+  const original: Progress = { done: { "a1-0": true }, tests: {}, known: {}, writing: {}, days: [], weeklyGoal: 5, goalPromptDismissed: true };
   saveProgress(guest, original);
+  const japanese: Progress = { ...original, done: { "nhap-mon-0": true }, weeklyGoal: 3, goalPromptDismissed: false };
+  saveProgress(guest, japanese, "ja");
 
   const first = createProfile("  Mai  ");
   selectProfile(first);
   assert.equal(currentProgressKey(), first);
   assert.deepEqual(loadProgress(first), original);
+  assert.deepEqual(loadProgress(first, "ja"), japanese);
+  assert.deepEqual(loadProgress(first, "ko"), {});
   assert.throws(() => createProfile("mai"), /Tên này đã có/);
 
   const second = createProfile("An");
   selectProfile(second);
   assert.deepEqual(loadProgress(second), {});
   saveProgress(second, { ...original, done: { "b1-0": true } });
+  saveProgress(second, { ...japanese, known: { 물: true } }, "ko");
+  assert.deepEqual(loadProgress(second, "ja"), {});
+  assert.deepEqual(loadProgress(first, "ko"), {});
   assert.deepEqual(loadProgress(first), original);
   assert.deepEqual(listProfiles().map((profile) => profile.name), ["An", "Mai"]);
 

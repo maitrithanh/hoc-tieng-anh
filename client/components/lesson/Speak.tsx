@@ -1,9 +1,11 @@
 "use client";
 
+import { useCourse } from "@/components/CourseContext";
 import { useState } from "react";
 import SayButton from "@/components/SayButton";
-import { studied, useHydrated } from "@/lib/store";
+import { useProgressActions, useHydrated } from "@/lib/store";
 import { similarity, speakerless } from "@/lib/text";
+import LessonCelebration from "./LessonCelebration";
 
 // TypeScript chưa có sẵn kiểu cho Web Speech Recognition.
 type Recognition = {
@@ -40,6 +42,8 @@ export default function Speak({ d }: { d: string[] }) {
 }
 
 function Sentence({ line, supported }: { line: string; supported: boolean }) {
+  const { code, locale } = useCourse();
+  const { studied } = useProgressActions();
   const [listening, setListening] = useState(false);
   const [message, setMessage] = useState("");
   const [result, setResult] = useState<{ pct: number; said: string } | null>(null);
@@ -49,11 +53,11 @@ function Sentence({ line, supported }: { line: string; supported: boolean }) {
     if (!SR) return;
     const rec = new SR();
     let answered = false;
-    rec.lang = "en-US";
+    rec.lang = locale;
     rec.onresult = (e) => {
       answered = true;
       const said = e.results[0][0].transcript;
-      setResult({ said, pct: Math.round(similarity(line, said) * 100) });
+      setResult({ said, pct: Math.round(similarity(line, said, code) * 100) });
       setMessage("");
       studied();
     };
@@ -74,15 +78,17 @@ function Sentence({ line, supported }: { line: string; supported: boolean }) {
   return (
     <div className="card">
       <b>{line}</b>
-      <div className="row">
+      <div className="row button-row">
         <SayButton text={line} label="🔊 Mẫu" rate={0.85} />
-        <button type="button" className="btn small" disabled={!supported || listening} onClick={record}>🎤 Đọc</button>
+        <button type="button" className="btn" disabled={!supported || listening} onClick={record}>🎤 Đọc</button>
       </div>
       <p role="status">
         {message}
         {result && (
           <>
-            <span className={result.pct >= 80 ? "ok" : "bad"}>{result.pct}%</span> Máy nghe được: “{result.said}”
+            <span className={result.pct >= 80 ? "ok lesson-correct" : "bad"}>
+              {result.pct >= 80 && <LessonCelebration />}{result.pct}%
+            </span> Máy nghe được: “{result.said}”
           </>
         )}
       </p>

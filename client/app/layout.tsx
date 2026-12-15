@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
-import AchievementNotice from "@/components/AchievementNotice";
-import Footer from "@/components/Footer";
-import Nav from "@/components/Nav";
+import MotionProvider from "@/components/MotionProvider";
 import "./globals.css";
+import "./courses.css";
+import "./paper-loading.css";
+import "./shadcn.css";
+import "./mobile.css";
 
 const font = Plus_Jakarta_Sans({ subsets: ["latin", "vietnamese"], variable: "--font-app", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "LênTrình – Học tiếng Anh từ A1 đến C2", template: "%s | LênTrình" },
-  description: "Lộ trình học tiếng Anh A1–C2: từ vựng, ngữ pháp, nghe, nói, đọc, viết và bài thi, giải thích bằng tiếng Việt.",
+  title: { default: "LênTrình – Học ngoại ngữ từng bước", template: "%s | LênTrình" },
+  description: "Học tiếng Anh, tiếng Nhật và tiếng Hàn với bài học giải thích bằng tiếng Việt.",
 };
 
 export const viewport: Viewport = {
@@ -28,10 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <Nav />
-        <main>{children}</main>
-        <Footer />
-        <AchievementNotice />
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

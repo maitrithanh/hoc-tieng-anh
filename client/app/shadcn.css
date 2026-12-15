@@ -1,0 +1,84 @@
+@layer theme, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../components/ui";
+
+@theme inline {
+  --color-foreground: var(--fg);
+  --color-field: var(--surface-light);
+  --color-input: color-mix(in srgb, var(--field-edge) 78%, var(--surface));
+  --color-popover: var(--surface-light);
+  --color-popover-foreground: var(--fg);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--on-primary);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--primary-light);
+  --color-accent-foreground: var(--fg);
+  --color-ring: var(--focus);
+  --color-destructive: var(--bad);
+}
+
+@layer components {
+  .field-control {
+    @apply rounded-[var(--control-radius)] border border-solid border-transparent px-3 py-2 text-foreground transition-[background-color,box-shadow];
+    --field-fill: color-mix(in srgb, var(--sunken) 82%, var(--surface-light));
+    min-height: var(--control-size);
+    background: var(--field-fill);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, var(--shade) 36%, transparent);
+    font: inherit;
+    font-size: var(--control-font-size);
+    line-height: 1.4;
+  }
+
+  .field-control::placeholder { color: var(--muted); opacity: 1; }
+  .field-control:disabled { cursor: not-allowed; opacity: .55; }
+
+  .field-control[data-slot="select-trigger"] {
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .field-control[data-state="open"] {
+    background: color-mix(in srgb, var(--primary-light) 64%, var(--field-fill));
+  }
+
+  .field-control:focus-visible { background: var(--surface-light); }
+
+  [data-slot="radio-group-item"]:focus-visible {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 21%, transparent);
+  }
+
+  .field-control[aria-invalid="true"] { border-color: var(--bad); }
+
+  @media (hover: hover) {
+    .field-control:not(:disabled, :focus-visible, [data-state="open"], [aria-invalid="true"]):hover {
+      background: color-mix(in srgb, var(--primary-light) 32%, var(--field-fill));
+    }
+  }
+
+  @media (max-width: 990px), (max-height: 560px) and (pointer: coarse) {
+    .field-control { font-size: 1rem; }
+  }
+}
+
+.field-control:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:where([data-slot="radio-group-item"], [data-slot="select-item"]):focus-visible { outline: none; }
+
+[data-slot="select-content"][data-state="open"] {
+  transform-origin: var(--radix-select-content-transform-origin);
+  animation: field-menu-open .16s ease-out;
+}
+
+@keyframes field-menu-open {
+  from { opacity: .5; scale: .98; }
+  to { opacity: 1; scale: 1; }
+}
+
+@media (forced-colors: active) {
+  :where(.field-control, [data-slot="radio-group-item"], [data-slot="select-item"]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

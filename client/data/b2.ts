@@ -3,7 +3,7 @@ import type { Level } from "../lib/types.ts";
 const level: Level = {
 id: "b2", band: "Trung cấp", name: "Trung cao cấp", goal: "Tranh luận, thuật lại lời người khác và viết có lập luận.",
 lessons: [
-{ t: "Thuật lại lời người khác",
+{ id: 1, t: "Thuật lại lời người khác",
 g: { h: "Câu tường thuật (reported speech)", x: "Khi động từ dẫn ở quá khứ (said, told), thường <b>lùi thì</b> và đổi đại từ, từ chỉ thời gian (tomorrow → the next day).", f: "S + said (that) + lùi thì · S + asked + if / wh- + S + V",
   ex: [["He said he was tired.", "Anh ấy nói anh ấy mệt."], ["She told me she would call the next day.", "Cô ấy bảo hôm sau sẽ gọi cho tôi."], ["They asked where I lived.", "Họ hỏi tôi sống ở đâu."]],
   m: "Câu hỏi tường thuật <b>không đảo ngữ</b>: “asked where I lived”, không phải “asked where did I live”. <b>told</b> cần người nghe, <b>said</b> thì không." },
@@ -16,7 +16,7 @@ w: [["Anh ấy nói rằng anh ấy bận.", "He said he was busy.|He said that 
 p: ["Thuật lại (100–120 từ) một cuộc trò chuyện gần đây mà bạn thấy đáng nhớ.", "Last week my cousin told me that he had decided to leave his office job. I was surprised because he had always said he loved it. He explained that he wanted to open a small bakery. When I asked how he would pay the rent, he admitted that he had not worked out all the details. He insisted, however, that he had been saving for three years. I suggested that he should talk to someone who already ran a shop, and he agreed it was a sensible idea."],
 q: [["“I am leaving,” she said. → She said she ___.", "was leaving|is leaving|leaves|has left", "Lùi hiện tại tiếp diễn."], ["He asked me ___ I was married.", "if|that|what|do", "Câu hỏi yes/no → if."], ["He ___ me that he was ill.", "told|said|spoke|talked", "told + người."], ["She suggested ___ a taxi.", "taking|to take|take to|took", "suggest + V-ing."], ["“I will help tomorrow.” → He said he would help ___.", "the next day|tomorrow ago|yesterday|the day before"]]
 },
-{ t: "Giá như… (tiếc nuối)",
+{ id: 2, t: "Giá như… (tiếc nuối)",
 g: { h: "Điều kiện loại 3 và wish", x: "Giả định <b>trái với quá khứ</b>, thường để tiếc nuối hoặc rút kinh nghiệm.", f: "If + had + V3, would have + V3 · S + wish + S + had + V3",
   ex: [["If I had left earlier, I would have caught the train.", "Nếu đi sớm hơn thì tôi đã kịp tàu."], ["I wish I had studied harder.", "Giá mà hồi đó tôi học chăm hơn."], ["She should have asked for help.", "Lẽ ra cô ấy nên nhờ giúp."]],
   m: "Không viết “If I would have known”. Đúng: “If I <b>had known</b>”." },
@@ -29,7 +29,7 @@ w: [["Nếu bạn gọi tôi, tôi đã đến.", "If you had called me, I would
 p: ["Viết 120–150 từ về một quyết định bạn từng muốn làm khác đi.", "Looking back, I wish I had started learning English seriously at school. At the time, I thought memorising a few words before each test was enough. If I had practised speaking regularly, I would have felt far more confident in my first job interview. Instead, I struggled to answer simple questions and did not get the position. In hindsight, that setback was useful. It pushed me to study every day, and I have improved a great deal since then. I still regret the wasted years, but I no longer think it is too late."],
 q: [["If she ___, she would have passed.", "had studied|studied|would study|has studied", "Loại 3."], ["I wish I ___ that email yesterday.", "hadn’t sent|didn’t send|don’t send|wouldn’t send", "Tiếc việc quá khứ → had + V3."], ["If they had known, they ___ us.", "would have told|would tell|told|will tell", "Vế chính loại 3."], ["You should ___ me.", "have called|had called|called|to call", "should have + V3."], ["“Hậu quả” là:", "consequence|sequence|conference|confidence"]]
 },
-{ t: "Nêu quan điểm và lập luận",
+{ id: 3, t: "Nêu quan điểm và lập luận",
 g: { h: "Mệnh đề nhượng bộ và từ nối", x: "Lập luận hay cần thừa nhận mặt đối lập. <b>although / even though</b> + mệnh đề; <b>despite / in spite of</b> + danh từ hoặc V-ing; <b>however</b> mở câu mới.", f: "Although + S + V, … · Despite + N / V-ing, … · … . However, …",
   ex: [["Although it was expensive, we bought it.", "Dù đắt, chúng tôi vẫn mua."], ["Despite feeling tired, she kept working.", "Dù mệt, cô ấy vẫn làm tiếp."], ["Cars are convenient. However, they pollute.", "Ô tô tiện. Tuy nhiên, chúng gây ô nhiễm."]],
   m: "Không dùng “although … but …” trong cùng một câu như tiếng Việt “tuy … nhưng …”." },
