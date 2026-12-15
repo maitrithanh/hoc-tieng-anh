@@ -19,11 +19,6 @@ export function nextStudyStep(levels: StudyLevel[], { done, tests }: Pick<Progre
   };
 }
 
-export function wordForDate<T>(words: T[], date: string) {
-  const day = Date.parse(date) / 86_400_000;
-  return words[((day % words.length) + words.length) % words.length];
-}
-
 const weekdays = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
 export function studyWeek(today: string, studied: string[]) {

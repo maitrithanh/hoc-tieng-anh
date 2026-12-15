@@ -3,7 +3,7 @@
 import { useCourse } from "@/components/CourseContext";
 import { coursePath, levelLabel } from "@/lib/languages";
 import Link from "next/link";
-import type { levelSummaries } from "@/lib/summaries";
+import type { levelSummaries } from "@/lib/course-content";
 import { useProgress } from "@/lib/store";
 
 export default function LevelCards({ levels }: { levels: ReturnType<typeof levelSummaries> }) {

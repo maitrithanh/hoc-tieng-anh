@@ -1,0 +1,20 @@
+.desktop-navigation {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.desktop-navigation a {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-size);
+  padding: 0 12px;
+  border-radius: var(--control-radius);
+  color: var(--muted);
+  font-size: var(--control-font-size);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.desktop-navigation a:hover,.desktop-navigation a[aria-current] {
+  background: var(--primary-light);
+  color: var(--primary);
+}

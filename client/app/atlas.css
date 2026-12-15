@@ -45,18 +45,6 @@
   margin-inline: auto;
 }
 
-@media (max-width: 990px), (max-height: 560px) and (pointer: coarse) {
-  .language-landing {
-    padding-top: var(--screen-top);
-    padding-bottom: calc(32px + var(--screen-bottom));
-  }
-  .atlas-wrap {
-    width: auto;
-    margin-left: max(clamp(19px, 5vw, 74px), var(--screen-left));
-    margin-right: max(clamp(19px, 5vw, 74px), var(--screen-right));
-  }
-}
-
 .atlas-header {
   position: relative;
   z-index: 1;

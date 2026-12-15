@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LEVELS, lessonKey } from "../data/index.ts";
-import { nextStudyStep, studyWeek, wordForDate } from "../lib/study-plan.ts";
+import { lessonKey } from "../lib/course-content.ts";
+import { nextStudyStep, studyWeek } from "../lib/study-plan.ts";
 
-const levels = LEVELS.map(({ id, lessons }) => ({
-  id, lessons: lessons.map((lesson) => ({ id: lesson.id, key: lessonKey(id, lesson.id), title: lesson.t })),
+const levels = ["a1", "a2", "b1", "b2", "c1", "c2"].map((id) => ({
+  id, lessons: [1, 2, 3, 4].map((number) => ({ id: number, key: lessonKey(id, number), title: `Bài ${number}` })),
 }));
 
 test("gợi ý học theo bài đã hoàn thành và kết quả thi", () => {
@@ -23,12 +23,7 @@ test("gợi ý học theo bài đã hoàn thành và kết quả thi", () => {
   assert.equal(nextStudyStep(levels, { done, tests: { c2: 70 } }), null);
 });
 
-test("từ luân phiên theo ngày và mục tiêu tuần tính từ thứ Hai qua ranh giới tháng", () => {
-  const words = ["journey", "practice", "habit"];
-  assert.equal(wordForDate(words, "1970-01-01"), "journey");
-  assert.equal(wordForDate(words, "1970-01-02"), "practice");
-  assert.equal(wordForDate(words, "1970-01-04"), "journey");
-
+test("mục tiêu tuần tính từ thứ Hai qua ranh giới tháng", () => {
   const days = studyWeek("2026-03-01", ["2026-02-22", "2026-02-23", "2026-03-01", "2026-02-23"]);
   assert.equal(days.length, 7);
   assert.equal(days[0].key, "2026-02-23");

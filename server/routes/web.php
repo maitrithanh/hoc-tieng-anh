@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CourseQuizController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/auth')->controller(AuthController::class)->group(function (): void {
@@ -8,3 +9,9 @@ Route::prefix('api/auth')->controller(AuthController::class)->group(function ():
     Route::post('login', 'login')->middleware('throttle:login');
     Route::post('logout', 'logout')->middleware('auth:web');
 });
+
+Route::prefix('api/courses/{course}/quizzes')->controller(CourseQuizController::class)
+    ->middleware(['throttle:course-quiz', 'cache.headers:no_store;private'])->group(function (): void {
+        Route::post('/', 'start')->block();
+        Route::post('{attempt}/submit', 'submit')->whereUuid('attempt')->block();
+    });

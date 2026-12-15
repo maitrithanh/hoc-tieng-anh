@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon, ChevronDownIcon } from "lucide-react";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
-import { accountAvatarUrl, getAccount, logoutAccount, type Account, type AccountMode } from "@/lib/account";
+import { ACCOUNT_SESSION_CHANGED, accountAvatarUrl, getAccount, logoutAccount, type Account, type AccountMode } from "@/lib/account";
 import { createProfile, currentProgressKey, listProfiles, PROFILE_NAME_LIMIT, selectProfile } from "@/lib/profiles";
 import { useHydrated } from "@/lib/store";
 import AccountAvatar from "./AccountAvatar";
@@ -50,13 +50,23 @@ function AccountMenu() {
   }, [authMode]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    getAccount(controller.signal).then((loaded) => {
-      setAccount((previous) => previous === undefined ? loaded : previous);
-    }).catch(() => {
-      if (!controller.signal.aborted) setAccount((previous) => previous ?? null);
-    });
-    return () => controller.abort();
+    let controller: AbortController;
+    function refresh() {
+      controller?.abort();
+      const current = new AbortController();
+      controller = current;
+      getAccount(current.signal).then((loaded) => {
+        if (!current.signal.aborted) setAccount(loaded);
+      }).catch(() => {
+        if (!current.signal.aborted) setAccount((previous) => previous ?? null);
+      });
+    }
+    refresh();
+    window.addEventListener(ACCOUNT_SESSION_CHANGED, refresh);
+    return () => {
+      controller?.abort();
+      window.removeEventListener(ACCOUNT_SESSION_CHANGED, refresh);
+    };
   }, []);
 
   useEffect(() => {

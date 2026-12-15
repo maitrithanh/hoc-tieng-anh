@@ -1,4 +1,4 @@
-@media (max-width: 990px), (max-height: 560px) and (pointer: coarse) {
+@media (max-width: 990px), (hover: none) and (pointer: coarse) {
   :root {
     --screen-top: env(safe-area-inset-top, 0px);
     --screen-bottom: env(safe-area-inset-bottom, 0px);
@@ -19,13 +19,21 @@
   .course-shell:has(> .mobile-tabbar) { padding-bottom: calc(var(--mobile-tabs) + var(--screen-bottom)); }
   .course-shell > main { flex: 1 0 auto; min-width: 0; min-height: 0; }
   .wrap { width: 100%; max-width: none; padding-left: var(--screen-left); padding-right: var(--screen-right); }
+  .field-control { font-size: 1rem; }
+
+  body .language-landing { padding-block: var(--screen-top) calc(32px + var(--screen-bottom)); }
+  .language-landing .atlas-wrap {
+    width: auto;
+    margin-left: max(clamp(19px, 5vw, 74px), var(--screen-left));
+    margin-right: max(clamp(19px, 5vw, 74px), var(--screen-right));
+  }
 
   .nav { padding-top: var(--screen-top); box-shadow: 0 1px 0 var(--border); }
   .nav .wrap { --nav-gap: 8px; min-height: var(--mobile-bar-size); }
   .nav .logo { width: clamp(105px, 34vw, 155px); flex: 0 1 auto; }
   .nav-actions { min-width: 0; gap: 6px; }
   .nav .account-button { min-width: 0; }
-  .nav nav,.nav[data-mobile-practice] :is(.logo,.nav-actions) { display: none; }
+  .desktop-navigation,.nav[data-mobile-practice] :is(.logo,.nav-actions) { display: none; }
   .nav .mobile-back { display: inline-flex; flex: none; gap: 4px; padding-inline: 6px 10px; }
   .mobile-back svg { flex: none; }
 
@@ -59,6 +67,11 @@
   .mobile-tabbar a[aria-current],.mobile-tabbar a:active { background: var(--primary-light); color: var(--primary); }
   .mobile-tabbar a:focus-visible { outline-offset: -2px; }
 
+  .home .hero {
+    margin: 0 calc(-1 * var(--screen-right)) 0 calc(-1 * var(--screen-left));
+    border-radius: 0;
+  }
+  .home .feedback-panel { scroll-margin-top: calc(var(--mobile-header) + 12px); }
   .lesson-heading,.page-heading {
     margin-top: 0;
     margin-left: calc(-1 * var(--screen-left));
@@ -84,7 +97,6 @@
   .lesson-next .btn { width: 100%; }
   .course-shell:has(> .nav[data-mobile-practice]) > main { padding-bottom: 16px; }
   #achievements-title { scroll-margin-top: calc(var(--mobile-header) + 12px); }
-  .timer { top: calc(var(--mobile-header) + 8px); }
   .flash { width: 100%; }
 
   .course-footer { margin-top: 24px; padding-block: 2px; }

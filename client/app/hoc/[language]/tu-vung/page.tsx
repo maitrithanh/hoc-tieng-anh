@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { requireLanguage } from "@/lib/course-page";
-import VocabBrowser from "@/components/VocabBrowser";
-import { getLevels, allWords } from "@/data";
+import { getCourseOutline, requireLanguage } from "@/lib/course-page";
+import CourseVocabulary from "@/components/course/CourseVocabulary";
 
 export const metadata: Metadata = { title: "Từ vựng" };
 
 export default async function Vocabulary({ params }: { params: Promise<{ language: string }> }) {
   const language = requireLanguage((await params).language);
 
-  return <VocabBrowser words={allWords(language.code)} levels={getLevels(language.code).map((l) => l.id)} />;
+  const levels = await getCourseOutline(language.code);
+  return <CourseVocabulary course={language.code} levels={levels.map((l) => l.id)} />;
 }

@@ -1,10 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LEVELS, allWords, examQuestions, getLevels } from "../data/index.ts";
-import { ipaGroups, ipaListeningPairs } from "../data/ipa.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { parseWord } from "../lib/course-content.ts";
+import type { IpaData, Lesson, Level } from "../lib/types.ts";
 import { normalizeAnswer, norm, placement, similarity, speakerless, streak } from "../lib/text.ts";
 
-test("nội dung bài học đúng định dạng", () => {
+
+type CatalogLevel = { code: string; lessons: { slug: string; title: string; content: Omit<Lesson, "id" | "t"> }[] };
+type Catalog = { courses: { slug: string; ipa?: IpaData; levels: CatalogLevel[] }[] };
+const catalogPath = new URL("../../server/storage/app/private/course-catalog.json", import.meta.url);
+const catalog: Catalog | undefined = existsSync(catalogPath) ? JSON.parse(readFileSync(catalogPath, "utf8")) : undefined;
+const privateContentTest = { skip: catalog ? false : "Cần kho nội dung riêng của Laravel" };
+const getLevels = (code: string): Level[] => (catalog?.courses.find((course) => course.slug === code)?.levels ?? []).map((level) => ({
+  id: level.code, band: "", name: "", goal: "",
+  lessons: level.lessons.map(({ slug, title, content }) => ({ id: Number(slug.slice(level.code.length + 1)) + 1, t: title, ...content })),
+}));
+const LEVELS = getLevels("en");
+const allWords = (code = "en") => getLevels(code).flatMap((level) => level.lessons.flatMap((lesson) => lesson.v.map(parseWord)));
+const ipa = catalog?.courses.find(({ slug }) => slug === "en")?.ipa;
+
+test("nội dung bài học đúng định dạng", privateContentTest, () => {
   assert.equal(LEVELS.length, 6);
   for (const level of LEVELS) {
     assert.ok(level.lessons.length > 0, `${level.id} chưa có bài`);
@@ -31,22 +46,23 @@ test("so đáp án", () => {
   assert.equal(speakerless("Dr. Ha: True."), "True.");
 });
 
-test("bài thực hành nối tiếp bài cũ và có đủ bài luyện theo tình huống", () => {
+test("bài thực hành nối tiếp bài cũ và có đủ bài luyện theo tình huống", privateContentTest, () => {
   for (const code of ["en", "ja", "ko"] as const) {
     for (const level of getLevels(code)) {
       assert.deepEqual(level.lessons.map((lesson) => lesson.id), [1, 2, 3, 4]);
       const firstPractice = code === "en" ? 3 : 2;
       assert.ok(level.lessons.slice(0, firstPractice).every((lesson) => !lesson.scenario));
       assert.ok(level.lessons.slice(firstPractice).every((lesson) => lesson.scenario && lesson.v.length >= 2 && lesson.lq.length >= 2 && lesson.rq.length >= 2 && lesson.w.length >= 2));
-      assert.ok(examQuestions(level).length >= 20);
+      assert.ok(level.lessons.reduce((count, lesson) => count + lesson.q.length + lesson.rq.length, 0) >= 20);
     }
   }
 });
 
-test("bảng IPA có 44 ký hiệu và bài nghe dùng các âm trong bảng", () => {
-  const symbols = new Set(ipaGroups.flatMap(({ sounds }) => sounds.map(([symbol]) => symbol)));
+test("bảng IPA có 44 ký hiệu và bài nghe dùng các âm trong bảng", privateContentTest, () => {
+  assert.ok(ipa);
+  const symbols = new Set(ipa.groups.flatMap(({ sounds }) => sounds.map(([symbol]) => symbol)));
   assert.equal(symbols.size, 44);
-  for (const pair of ipaListeningPairs) {
+  for (const pair of ipa.pairs) {
     assert.ok(pair.focus.every((sound) => symbols.has(sound)));
     assert.notEqual(pair.words[0][0], pair.words[1][0]);
     const [first, second] = pair.words.map(([, transcript], index) => transcript.replace(pair.focus[index], "_"));
@@ -54,7 +70,7 @@ test("bảng IPA có 44 ký hiệu và bài nghe dùng các âm trong bảng", (
   }
 });
 
-test("bài Nhật và Hàn có nội dung riêng và được chấm bằng đúng bảng chữ", () => {
+test("bài Nhật và Hàn có nội dung riêng và được chấm bằng đúng bảng chữ", privateContentTest, () => {
   for (const language of ["ja", "ko"] as const) {
     const [intro] = getLevels(language);
     assert.ok(intro.lessons.length >= 2);

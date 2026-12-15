@@ -3,17 +3,17 @@
 import { useRef, useState } from "react";
 import { Volume2Icon } from "lucide-react";
 import SayButton, { speak } from "@/components/SayButton";
-import { ipaListeningPairs } from "@/data/ipa";
+import type { IpaData } from "@/lib/types";
 import { useProgressActions } from "@/lib/store";
 
-export default function IpaListening() {
+export default function IpaListening({ pairs }: Pick<IpaData, "pairs">) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const play = useRef<HTMLButtonElement>(null);
   const { studied } = useProgressActions();
-  const pair = ipaListeningPairs[index];
-  const count = ipaListeningPairs.length;
+  const pair = pairs[index];
+  const count = pairs.length;
 
   function choose(answer: number) {
     if (picked !== null) return;

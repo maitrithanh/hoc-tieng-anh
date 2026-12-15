@@ -19,3 +19,26 @@ export type Lesson = {
 export type Level = { id: string; band: string; name: string; goal: string; lessons: Lesson[] };
 
 export type Word = { word: string; ipa: string; vi: string; ex: string };
+
+export type LessonContent = Omit<Lesson, "id" | "t" | "q" | "lq" | "rq">;
+
+export type CourseLevel = Omit<Level, "lessons"> & {
+  examCount: number;
+  lessons: { id: number; t: string; topic: string; practice: boolean; preview: boolean }[];
+};
+
+export type CourseWord = Word & { level: string };
+
+export type QuizSpec =
+  | { kind: "lesson" | "listen" | "read" | "sample"; level: string; lesson: number }
+  | { kind: "exam"; level: string }
+  | { kind: "placement" | "ipa" };
+
+export type QuizAttempt = { id: string; seconds: number | null; questions: { q: string; options: string[] }[] };
+
+export type QuizResult = { score: number; marks: boolean[]; feedback: { right: string; why?: string | null }[] };
+
+export type IpaData = {
+  groups: { id: string; title: string; sounds: [string, string, string][] }[];
+  pairs: { words: [[string, string], [string, string]]; answer: 0 | 1; focus: [string, string] }[];
+};

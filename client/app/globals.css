@@ -38,9 +38,6 @@ section{padding-block:32px}
 .logo img{display:block;width:100%;height:auto}
 [data-theme=dark] .logo::after{content:"";position:absolute;inset:0;pointer-events:none;background:#f6edda;mask:url("/brand/lentrinh-logo-transparent.webp") center/100% 100% no-repeat;clip-path:inset(0 0 0 35%)}
 .nav-actions{display:flex;align-items:center;gap:8px;order:2}
-.nav nav{display:flex;gap:4px;align-items:center}
-.nav nav a{display:flex;align-items:center;min-height:var(--control-size);color:var(--muted);font-size:var(--control-font-size);font-weight:600;padding:0 12px;border-radius:var(--control-radius);white-space:nowrap}
-.nav nav a:hover,.nav nav a[aria-current]{background:var(--primary-light);color:var(--primary)}
 .nav .mobile-back,.mobile-tabbar,.course-footer-mobile{display:none}
 .theme-sun,[data-theme=dark] .theme-moon{display:none}
 [data-theme=dark] .theme-sun{display:block}
@@ -234,9 +231,6 @@ legend{font-weight:700;margin-bottom:8px}
 .flash{width:min(460px,100%);min-height:220px;margin:16px auto;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;font:inherit;color:inherit;perspective:720px}
 .flash-face{display:grid;justify-items:center}
 .flash b{font-size:2rem}
-.timer{position:sticky;top:72px;z-index:5;text-align:right;font-weight:800}
-.exam-result{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.exam-result img{flex:none;width:clamp(68px,12vw,120px);height:auto}
 details{background:var(--surface);border-radius:16px;padding:12px 16px;margin-top:10px;box-shadow:var(--shadow)}
 summary{font-weight:700;cursor:pointer}
 

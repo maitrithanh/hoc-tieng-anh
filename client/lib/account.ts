@@ -2,6 +2,14 @@ export type Account = { id: number; name: string; email: string; avatar_url: str
 
 export type AccountMode = "login" | "register";
 
+export const ACCOUNT_SESSION_CHANGED = "lentrinh:account-session-changed";
+
+export class ApiRequestError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
 function apiOrigin() {
   const configured = process.env.NEXT_PUBLIC_API_URL;
   if (configured) return configured.replace(/\/$/, "");
@@ -28,37 +36,51 @@ async function request(path: string, options?: RequestInit) {
   }
 }
 
-async function readAccount(response: Response): Promise<Account> {
+async function readData<T>(response: Response): Promise<T> {
   const payload = await response.json().catch(() => null);
-  if (!response.ok || !payload?.data) {
+  if (!response.ok || !payload || typeof payload !== "object" || !("data" in payload)) {
     const errors: Record<string, string[]> = payload?.errors ?? {};
-    throw new Error(Object.values(errors)[0]?.[0] ?? payload?.message ?? "Máy chủ chưa xử lý được yêu cầu. Hãy thử lại.");
+    throw new ApiRequestError(response.status, Object.values(errors)[0]?.[0] ?? payload?.message ?? "Máy chủ chưa xử lý được yêu cầu. Hãy thử lại.");
   }
   return payload.data;
 }
 
-export async function getAccount(signal: AbortSignal) {
-  const response = await request("/api/auth/me", { signal });
-  return response.status === 401 ? null : readAccount(response);
+export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return readData<T>(await request(path, { signal }));
 }
 
-async function submitAccount(path: string, body?: FormData) {
+export async function getAccount(signal: AbortSignal) {
+  const response = await request("/api/auth/me", { signal });
+  return response.status === 401 ? null : readData<Account>(response);
+}
+
+async function post(path: string, body?: BodyInit, json = false) {
   const csrf = await request("/sanctum/csrf-cookie");
   const cookie = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("XSRF-TOKEN="));
   if (!csrf.ok || !cookie) throw new Error("Chưa khởi tạo được phiên tài khoản. Hãy thử lại.");
 
-  return request(`/api/auth/${path}`, {
+  return request(path, {
     method: "POST",
     body,
-    headers: { "X-XSRF-TOKEN": decodeURIComponent(cookie.slice("XSRF-TOKEN=".length)) },
+    headers: {
+      "X-XSRF-TOKEN": decodeURIComponent(cookie.slice("XSRF-TOKEN=".length)),
+      ...(json ? { "Content-Type": "application/json" } : {}),
+    },
   });
 }
 
+export async function apiPost<T>(path: string, body: object): Promise<T> {
+  return readData<T>(await post(path, JSON.stringify(body), true));
+}
+
 export async function authenticate(mode: AccountMode, body: FormData) {
-  return readAccount(await submitAccount(mode, body));
+  const account = await readData<Account>(await post(`/api/auth/${mode}`, body));
+  window.dispatchEvent(new Event(ACCOUNT_SESSION_CHANGED));
+  return account;
 }
 
 export async function logoutAccount() {
-  const response = await submitAccount("logout");
-  if (!response.ok && response.status !== 401) await readAccount(response);
+  const response = await post("/api/auth/logout");
+  if (!response.ok && response.status !== 401) await readData(response);
+  window.dispatchEvent(new Event(ACCOUNT_SESSION_CHANGED));
 }

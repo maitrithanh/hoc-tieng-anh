@@ -8,10 +8,9 @@ import { Input } from "@/components/ui/input";
 import { languageNameInSentence } from "@/lib/languages";
 import { useProgressActions } from "@/lib/store";
 import { normalizeAnswer, similarity, speakerless } from "@/lib/text";
-import type { Lesson } from "@/lib/types";
 import LessonCelebration from "./LessonCelebration";
 
-export default function Listen({ d, lq }: Pick<Lesson, "d" | "lq">) {
+export default function Listen({ d, level, lesson }: { d: string[]; level: string; lesson: number }) {
   const lines = d.map(speakerless);
   return (
     <div className="stack">
@@ -27,7 +26,7 @@ export default function Listen({ d, lq }: Pick<Lesson, "d" | "lq">) {
           {d.map((x) => <p key={x}>{x}</p>)}
         </details>
       </div>
-      <Quiz questions={lq} celebrateAt={1} />
+      <Quiz spec={{ kind: "listen", level, lesson }} celebrateAt={1} />
       <div className="card">
         <h3>2. Chép chính tả</h3>
         <p>Nghe từng câu rồi gõ lại.</p>

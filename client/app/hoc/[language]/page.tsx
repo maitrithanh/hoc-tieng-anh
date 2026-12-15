@@ -1,4 +1,4 @@
-import { requireLanguage } from "@/lib/course-page";
+import { getCourseOutline, requireLanguage } from "@/lib/course-page";
 import { coursePath, languageNameInSentence } from "@/lib/languages";
 import Link from "next/link";
 import LandingFeedback from "@/components/LandingFeedback";
@@ -7,8 +7,7 @@ import Mascot from "@/components/Mascot";
 import PracticeCard from "@/components/PracticeCard";
 import Quiz from "@/components/Quiz";
 import StudyToday from "@/components/StudyToday";
-import { getLevels, allWords, lessonKey } from "@/data";
-import { levelSummaries } from "@/lib/summaries";
+import { lessonKey, levelSummaries } from "@/lib/course-content";
 import "../../home.css";
 
 const PRACTICE = [
@@ -25,9 +24,10 @@ const FAQ = [
 
 export default async function Home({ params }: { params: Promise<{ language: string }> }) {
   const language = requireLanguage((await params).language);
-  const course = getLevels(language.code);
+  const course = await getCourseOutline(language.code);
   const href = (path: string) => coursePath(language.code, path);
-  const firstLesson = course[0].lessons[0];
+  const firstLevel = course[0];
+  const firstLesson = firstLevel?.lessons[0];
   const levels = course.map(({ id, lessons }) => ({
     id, lessons: lessons.map((lesson) => ({ id: lesson.id, key: lessonKey(id, lesson.id), title: lesson.t })),
   }));
@@ -48,7 +48,7 @@ export default async function Home({ params }: { params: Promise<{ language: str
           <Mascot className="hero-art" pose="journey" eager />
         </div>
       </div>
-      <StudyToday levels={levels} words={allWords(language.code)} />
+      <StudyToday levels={levels} />
       <section aria-labelledby="practice-title">
         <div className="home-section-heading">
           <h2 id="practice-title">Chọn cách bạn muốn luyện</h2>
@@ -56,7 +56,7 @@ export default async function Home({ params }: { params: Promise<{ language: str
         </div>
         <div className="grid quick-practice">
           {PRACTICE.map(([tone, pose, title, text, action, path]) => (
-            <PracticeCard key={tone} tone={tone} pose={pose} title={title} text={text} action={action} href={href(path ?? `/bai/${course[0].id}/${firstLesson.id}/listen`)} />
+            <PracticeCard key={tone} tone={tone} pose={pose} title={title} text={text} action={action} href={href(path ?? (firstLesson ? `/bai/${firstLevel.id}/${firstLesson.id}/listen` : "/lo-trinh"))} />
           ))}
         </div>
       </section>
@@ -65,15 +65,14 @@ export default async function Home({ params }: { params: Promise<{ language: str
           <h2>Lộ trình {language.range}</h2>
           <Link href={href("/lo-trinh")}>Xem tất cả bài học <span aria-hidden="true">↗</span></Link>
         </div>
-        <LevelCards levels={levelSummaries(language.code)} />
+        <LevelCards levels={levelSummaries(course)} />
       </section>
-      <section>
-        <h2>Thử một câu</h2>
-        <Quiz
-          submitText="Xem lời giải"
-          questions={firstLesson.q.slice(0, 1)}
-        />
-      </section>
+      {firstLesson && (
+        <section>
+          <h2>Thử một câu</h2>
+          <Quiz submitText="Xem lời giải" spec={{ kind: "sample", level: firstLevel.id, lesson: firstLesson.id }} />
+        </section>
+      )}
       <div className="landing-end">
         <section className="home-faq" aria-labelledby="faq-title">
           <h2 id="faq-title">Câu hỏi thường gặp</h2>

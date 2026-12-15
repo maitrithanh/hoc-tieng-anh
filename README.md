@@ -16,6 +16,7 @@
   <a href="#tính-năng">Tính năng</a> ·
   <a href="#lộ-trình-a1c2">Lộ trình</a> ·
   <a href="#chạy-trên-máy">Chạy trên máy</a> ·
+  <a href="RELEASE_NOTES.md">Ghi chú phát hành</a> ·
   <a href="#cấu-trúc-dự-án">Mã nguồn</a>
 </p>
 
@@ -55,7 +56,7 @@ cd hoc-tieng-anh
 
 ### Web học ngoại ngữ
 
-Cần **Node.js 22.18 trở lên** và npm. Frontend chạy độc lập với Laravel và đọc nội dung bài học từ [`client/data/`](client/data/).
+Cần **Node.js 22.18 trở lên** và npm. Khởi động Laravel và nhập kho nội dung trước khi mở khóa học. Next.js đọc lộ trình công khai từ `API_INTERNAL_URL`, mặc định là `http://127.0.0.1:8000`. Trình duyệt dùng `NEXT_PUBLIC_API_URL` để gọi các API học và tài khoản.
 
 ```bash
 cd client
@@ -93,17 +94,22 @@ php artisan serve
 
 Kiểm tra Laravel tại [localhost:8000/up](http://localhost:8000/up). Khi triển khai qua HTTPS, đặt thư mục gốc của máy chủ web tại `server/public/` và bật `SESSION_SECURE_COOKIE=true`. [Thư mục public](server/public/)
 
-#### Danh mục khóa học
+#### Seed danh mục khóa học
 
-Sau khi chạy migration, nhập danh mục và nội dung bài học vào MySQL bằng lệnh sau từ gốc repo. Có thể chạy lại khi cập nhật nội dung.
+Tệp `server/storage/app/private/course-catalog.json` trong workspace chứa đủ 32 bài Anh, Nhật, Hàn và bộ IPA. Khi triển khai, chuyển tệp này qua kênh riêng vào `server/storage/app/private/` của máy chủ, hoặc trỏ `COURSE_CATALOG_PATH` tới đường dẫn tuyệt đối của tệp được mount riêng. Cấp quyền đọc cho người dùng chạy Artisan. Kho dữ liệu được Git bỏ qua để giữ nội dung khóa học riêng.
+
+Chạy từ thư mục `server/` trên môi trường đã cấu hình MySQL. `--force` dùng cho lệnh triển khai không có lời nhắc xác nhận. [Laravel Database Seeding](https://laravel.com/docs/13.x/seeding#running-seeders)
 
 ```bash
-node client/scripts/export-courses.ts | php server/artisan courses:import
+php artisan migrate --force
+php artisan db:seed --class=CourseCatalogSeeder --force
 ```
 
-`GET /api/courses` trả danh sách khóa, ngôn ngữ học, ngôn ngữ giải thích và số bài. MySQL lưu ngôn ngữ, khóa, cấp độ và bài học. Bảng `course_enrollments` và `lesson_progress` gắn tiến độ của tài khoản với đúng khóa và bài qua khóa ngoại. Giao diện hiện lưu tiến độ theo khóa trên trình duyệt. [Migration khóa học](server/database/migrations/2026_12_15_010000_create_language_courses.php)
+`php artisan db:seed` cũng gọi cùng seeder. Khi chạy lại, seeder cập nhật nội dung theo mã khóa, cấp độ và bài học trong cùng một transaction. Mã bản ghi, đăng ký khóa và tiến độ đã lưu được giữ lại. Dùng `php artisan courses:import /duong-dan/rieng/course-catalog.json` để nhập từ một bản JSON cụ thể.
 
-Giữ nguyên `id` của bài trong dữ liệu TypeScript khi đổi tiêu đề hoặc sắp xếp lại lộ trình. Thứ tự hiển thị theo vị trí trong danh sách, còn URL và tiến độ theo mã bài.
+`GET /api/courses` trả danh sách khóa. `GET /api/courses/{course}/outline` trả lộ trình và đánh dấu bài học thử. Khách có thể mở bài đầu tiên của mỗi khóa. Các bài còn lại, kho từ vựng, IPA và đề thi yêu cầu phiên đăng nhập. Các bộ đề trắc nghiệm chỉ trả câu hỏi cùng các lựa chọn khi bắt đầu, Laravel chấm và trả lời giải sau khi nộp. [Migration khóa học](server/database/migrations/2026_12_15_010000_create_language_courses.php)
+
+Giữ nguyên `slug` của bài khi đổi tiêu đề hoặc sắp xếp lộ trình. `position` quyết định thứ tự hiển thị, còn `slug` giữ URL và khóa tiến độ ổn định. Tiến độ học hiện lưu trong trình duyệt.
 
 #### API tài khoản
 
@@ -149,10 +155,9 @@ Controller API kế thừa `ApiController` và gọi `$this->success($data)` ho�
 | :--- | :--- |
 | [`client/app/`](client/app/) | Trang học và điều hướng với Next.js 16 App Router |
 | [`client/components/`](client/components/) | Giao diện bài học, flashcard, bài thi và tiến độ với React 19 |
-| [`client/data/`](client/data/) | Nội dung TypeScript cho các khóa Anh, Nhật và Hàn |
-| [`client/lib/`](client/lib/) | Kiểu dữ liệu, logic chấm điểm, hồ sơ và tiến độ học |
+| [`client/lib/`](client/lib/) | Kiểu dữ liệu, luyện phát âm, hồ sơ và tiến độ học |
 | [`server/`](server/) | Ứng dụng Laravel 13 với PHP |
 
 ### Thêm bài học
 
-Chọn tệp cấp độ hoặc ngôn ngữ trong [`client/data/`](client/data/), thêm bài theo kiểu `Lesson` trong [`client/lib/types.ts`](client/lib/types.ts), rồi chạy `npm test` trong `client/`. Giữ nguyên `id` của bài đã phát hành vì URL và tiến độ dựa trên mã này. Bài có `scenario` hiển thị nhãn Thực hành và mở đầu bằng một tình huống áp dụng. Chạy lại lệnh nhập danh mục để cập nhật MySQL.
+Thêm bài vào khóa và cấp độ tương ứng trong JSON riêng. Dùng `slug` theo mẫu `mã-cấp-độ-chỉ-số`, trong đó chỉ số bắt đầu từ `0`. Bài có `scenario` hiển thị nhãn Thực hành. Nhập lại danh mục để cập nhật MySQL. Các kiểm tra nội dung đầy đủ chạy khi có tệp JSON riêng trong workspace.

@@ -30,7 +30,7 @@ export default function VocabBrowser({ words, levels, cards }: Props) {
   const found = words.filter(matches);
 
   return (
-    <div className="wrap">
+    <div>
       <section className="page-heading vocab-heading">
         <h1>Từ vựng</h1>
         <Mascot pose="reading" />

@@ -4,16 +4,15 @@ import { useCourse } from "@/components/CourseContext";
 import { coursePath, levelLabel } from "@/lib/languages";
 import Link from "next/link";
 import { useState } from "react";
-import { nextStudyStep, wordForDate, type StudyLevel } from "@/lib/study-plan";
+import { nextStudyStep, type StudyLevel } from "@/lib/study-plan";
 import { useProgressActions, useProgress, useToday } from "@/lib/store";
-import type { Word } from "@/lib/types";
+import type { CourseWord } from "@/lib/types";
 import SayButton from "./SayButton";
 import StudyHabit from "./StudyHabit";
 import StudyIcon from "./StudyIcon";
+import { useCourseResource } from "./course/CourseResource";
 
-type LevelWord = Word & { level: string };
-
-function DailyWord({ word, known }: { word: LevelWord; known: boolean }) {
+function DailyWord({ word, known }: { word: CourseWord; known: boolean }) {
   const { locale } = useCourse();
   const { update, studied } = useProgressActions();
   const [revealed, setRevealed] = useState(false);
@@ -40,16 +39,16 @@ function DailyWord({ word, known }: { word: LevelWord; known: boolean }) {
   );
 }
 
-export default function StudyToday({ levels, words }: { levels: StudyLevel[]; words: LevelWord[] }) {
+export default function StudyToday({ levels }: { levels: StudyLevel[] }) {
   const { code } = useCourse();
   const progress = useProgress();
   const today = useToday();
+  const { data: word } = useCourseResource<CourseWord | null>(today ? `/api/courses/${code}/daily-word?day=${today}` : null);
   const step = nextStudyStep(levels, progress);
   const nextLesson = step?.level.lessons[step.nextLesson];
   const level = step ? levelLabel(step.level.id) : undefined;
   const href = coursePath(code, step ? (nextLesson ? `/bai/${step.level.id}/${nextLesson.id}` : `/bai-thi/${step.level.id}`) : "/lo-trinh");
   const title = nextLesson?.title ?? (step ? `Thi cuối cấp độ ${level}` : "Ôn lại các bài đã học");
-  const word = today ? wordForDate(words, today) : undefined;
 
   return (
     <section id="hoc-hom-nay" aria-labelledby="today-title">

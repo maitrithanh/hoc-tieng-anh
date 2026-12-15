@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import MotionProvider from "@/components/MotionProvider";
 import "./globals.css";
+import "./desktop.css";
 import "./courses.css";
 import "./paper-loading.css";
 import "./shadcn.css";
