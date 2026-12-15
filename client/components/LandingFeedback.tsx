@@ -1,10 +1,10 @@
 "use client";
 
-import { Textarea } from "./ui/textarea";
-
+import Image from "next/image";
 import { useState, type SubmitEvent } from "react";
 import { useHydrated } from "@/lib/store";
 import StudyIcon from "./StudyIcon";
+import { Textarea } from "./ui/textarea";
 
 const STORAGE_KEY = "lentrinh-feedback";
 const RATINGS = [1, 2, 3, 4, 5];
@@ -51,7 +51,7 @@ function FeedbackForm() {
   return (
     <form className="feedback-form" onSubmit={save}>
       <fieldset>
-        <legend>Đánh giá trải nghiệm</legend>
+        <legend className="sr-only">Số sao đánh giá</legend>
         <div className="feedback-stars">
           {RATINGS.map((score) => (
             <label key={score} data-filled={score <= feedback.rating}>
@@ -59,18 +59,19 @@ function FeedbackForm() {
                 setFeedback({ ...feedback, rating: score });
                 setStatus("");
               }} />
-              <span aria-hidden="true">{score <= feedback.rating ? "★" : "☆"}</span>
+              <Image src="/icons/feedback-star.webp" alt="" width={40} height={40} unoptimized />
               <span className="sr-only">{score} sao</span>
             </label>
           ))}
         </div>
+        <p className="feedback-rating">{feedback.rating ? `${feedback.rating}/5 sao` : "Chọn từ 1 đến 5 sao"}</p>
       </fieldset>
       <label className="feedback-comment" htmlFor="landing-comment">Nhận xét <span>Không bắt buộc</span></label>
       <Textarea id="landing-comment" rows={3} maxLength={MAX_COMMENT} placeholder="Điều bạn thích hoặc muốn cải thiện…" value={feedback.comment} onChange={(event) => {
         setFeedback({ ...feedback, comment: event.target.value });
         setStatus("");
       }} />
-      <div className="row button-row">
+      <div className="feedback-actions">
         <button className="btn" type="submit">Lưu góp ý</button>
         <button className="btn ghost" type="button" disabled={!feedback.rating} onClick={copy}>Sao chép</button>
       </div>
@@ -86,7 +87,7 @@ export default function LandingFeedback() {
     <section className="card feedback-panel" id="gop-y" aria-labelledby="feedback-title">
       <div className="feedback-heading">
         <div>
-          <h2 id="feedback-title">Góp ý cho LênTrình</h2>
+          <h2 id="feedback-title">Đánh giá LênTrình</h2>
           <p>Góp ý lưu trên thiết bị này. Bạn có thể sao chép để chia sẻ.</p>
         </div>
         <StudyIcon name="write" size={68} />

@@ -1,7 +1,6 @@
 import { getCourseOutline, requireLanguage } from "@/lib/course-page";
 import { coursePath, languageNameInSentence } from "@/lib/languages";
 import Link from "next/link";
-import LandingFeedback from "@/components/LandingFeedback";
 import LevelCards from "@/components/LevelCards";
 import Mascot from "@/components/Mascot";
 import PracticeCard from "@/components/PracticeCard";
@@ -15,12 +14,6 @@ const PRACTICE = [
   ["listen", "listening", "Nghe từng câu", "Nghe hội thoại và luyện chép chính tả theo câu.", "Luyện nghe", null],
   ["test", "exam", "Thử sức với đề", "Thử sức với các câu hỏi trong lộ trình của bạn.", "Xem bài thi", "/bai-thi"],
 ] as const;
-
-const FAQ = [
-  ["Tôi mất gốc thì bắt đầu từ đâu?", "Bắt đầu từ bài đầu tiên trong lộ trình. Mỗi ngày một bài là đủ."],
-  ["Tiến độ được lưu ở đâu?", "Trong trình duyệt trên máy bạn. Xoá dữ liệu trình duyệt hoặc đổi máy thì tiến độ không đi theo."],
-  ["Luyện nói cần gì?", "Micro và trình duyệt hỗ trợ nhận giọng nói, ví dụ Chrome hoặc Edge."],
-];
 
 export default async function Home({ params }: { params: Promise<{ language: string }> }) {
   const language = requireLanguage((await params).language);
@@ -73,18 +66,6 @@ export default async function Home({ params }: { params: Promise<{ language: str
           <Quiz submitText="Xem lời giải" spec={{ kind: "sample", level: firstLevel.id, lesson: firstLesson.id }} />
         </section>
       )}
-      <div className="landing-end">
-        <section className="home-faq" aria-labelledby="faq-title">
-          <h2 id="faq-title">Câu hỏi thường gặp</h2>
-          {FAQ.map(([q, a]) => (
-            <details key={q}>
-              <summary>{q}<span aria-hidden="true">+</span></summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </section>
-        <LandingFeedback />
-      </div>
     </div>
   );
 }

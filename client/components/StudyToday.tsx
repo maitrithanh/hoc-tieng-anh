@@ -5,9 +5,10 @@ import { coursePath, levelLabel } from "@/lib/languages";
 import Link from "next/link";
 import { useState } from "react";
 import { nextStudyStep, type StudyLevel } from "@/lib/study-plan";
-import { useProgressActions, useProgress, useToday } from "@/lib/store";
+import { useHydrated, useProgressActions, useProgress, useToday } from "@/lib/store";
 import type { CourseWord } from "@/lib/types";
 import SayButton from "./SayButton";
+import PlacementOnboarding from "./PlacementOnboarding";
 import StudyHabit from "./StudyHabit";
 import StudyIcon from "./StudyIcon";
 import { useCourseResource } from "./course/CourseResource";
@@ -40,8 +41,13 @@ function DailyWord({ word, known }: { word: CourseWord; known: boolean }) {
 }
 
 export default function StudyToday({ levels }: { levels: StudyLevel[] }) {
-  const { code } = useCourse();
+  const { code, placement } = useCourse();
   const progress = useProgress();
+  const { update } = useProgressActions();
+  const hydrated = useHydrated();
+  const [leavingForExam, setLeavingForExam] = useState(false);
+  const showPlacement = placement && levels.length > 0 && !progress.placementPromptDismissed &&
+    progress.days.length === 0 && !Object.values(progress.done).some(Boolean) && !Object.keys(progress.tests).length;
   const today = useToday();
   const { data: word } = useCourseResource<CourseWord | null>(today ? `/api/courses/${code}/daily-word?day=${today}` : null);
   const step = nextStudyStep(levels, progress);
@@ -52,6 +58,10 @@ export default function StudyToday({ levels }: { levels: StudyLevel[] }) {
 
   return (
     <section id="hoc-hom-nay" aria-labelledby="today-title">
+      {hydrated && showPlacement && <PlacementOnboarding questionCount={levels.length * 4} onChoose={(choice) => {
+        setLeavingForExam(choice === "exam");
+        update(() => ({ placementPromptDismissed: true }));
+      }} />}
       <div className="home-section-heading">
         <h2 id="today-title">Học hôm nay</h2>
         <Link href={coursePath(code, "/tien-do")}>Xem tiến độ <span aria-hidden="true">↗</span></Link>
@@ -76,7 +86,7 @@ export default function StudyToday({ levels }: { levels: StudyLevel[] }) {
           <div className="study-card-heading"><h3>Từ của ngày</h3><StudyIcon name="vocab" size={52} /></div>
           {word && <DailyWord key={`${today}-${word.word}`} word={word} known={Boolean(progress.known[word.word])} />}
         </article>
-        <StudyHabit compact />
+        <StudyHabit compact allowGoalPrompt={!showPlacement && !leavingForExam} />
       </div>
     </section>
   );

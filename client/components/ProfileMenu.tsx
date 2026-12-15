@@ -2,16 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRightIcon, ChevronDownIcon } from "lucide-react";
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { ArrowRightIcon, ChevronDownIcon, XIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { ACCOUNT_SESSION_CHANGED, accountAvatarUrl, getAccount, logoutAccount, type Account, type AccountMode } from "@/lib/account";
-import { createProfile, currentProgressKey, listProfiles, PROFILE_NAME_LIMIT, selectProfile } from "@/lib/profiles";
+import { currentProgressKey, listProfiles, selectProfile } from "@/lib/profiles";
 import { useHydrated } from "@/lib/store";
 import AccountAvatar from "./AccountAvatar";
-import AccountForm from "./AccountForm";
+import AccountDialog from "./AccountDialog";
 import { useCourse } from "./CourseContext";
 import Mascot from "./Mascot";
-import { Input } from "./ui/input";
 
 function AccountSummary({ course, name, avatar }: { course: string; name?: string; avatar?: string }) {
   return (
@@ -32,7 +31,6 @@ function AccountMenu() {
   const heading = useRef<HTMLHeadingElement>(null);
   const [profiles, setProfiles] = useState(listProfiles);
   const [currentKey] = useState(currentProgressKey);
-  const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [account, setAccount] = useState<Account | null>();
   const [mode, setMode] = useState<AccountMode>();
@@ -40,14 +38,6 @@ function AccountMenu() {
   const [leaving, setLeaving] = useState(false);
   const current = profiles.find((profile) => profile.key === currentKey);
   const avatar = account ? accountAvatarUrl(account.avatar_url) : undefined;
-  const authMode = account ? undefined : mode;
-
-  useEffect(() => {
-    const panel = dialog.current;
-    if (!panel?.open) return;
-    panel.scrollTop = 0;
-    heading.current?.focus({ preventScroll: true });
-  }, [authMode]);
 
   useEffect(() => {
     let controller: AbortController;
@@ -80,23 +70,33 @@ function AccountMenu() {
   function open() {
     setProfiles(listProfiles());
     setError("");
-    dialog.current?.showModal();
+    const panel = dialog.current;
+    if (!panel) return;
+    if (!panel.open) panel.showModal();
+    panel.scrollTop = 0;
+    heading.current?.focus({ preventScroll: true });
   }
 
-  function changeProfile(pick: () => string | null) {
+  function openAuth(nextMode: AccountMode) {
+    dialog.current?.close();
+    setMode(nextMode);
+  }
+
+  function returnToProfile(user?: Account) {
+    if (user) setAccount(user);
+    setMode(undefined);
+    open();
+  }
+
+  function changeProfile(key: string | null) {
     try {
-      selectProfile(pick());
+      selectProfile(key);
       // Tải lại toàn bộ trạng thái học khi chuyển hồ sơ.
       window.location.reload();
     } catch (cause) {
       setProfiles(listProfiles());
       setError(cause instanceof Error && !(cause instanceof DOMException) ? cause.message : "Trình duyệt chưa lưu được hồ sơ.");
     }
-  }
-
-  function create(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    changeProfile(() => createProfile(name));
   }
 
   async function signOut() {
@@ -122,83 +122,61 @@ function AccountMenu() {
         className="profile-dialog"
         ref={dialog}
         aria-labelledby="profile-title"
-        aria-describedby={authMode ? undefined : "profile-description"}
-        onClose={() => setMode(undefined)}
       >
         <header className="profile-heading">
           <Image src="/icon.png" alt="" width={56} height={56} unoptimized />
-          <div>
-            <h2 id="profile-title" ref={heading} tabIndex={-1}>
-              {authMode === "register" ? "Tạo tài khoản" : authMode === "login" ? "Đăng nhập" : "Tài khoản"}
-            </h2>
-            {!authMode && <p id="profile-description">Quản lý tài khoản và hồ sơ học.</p>}
-          </div>
-          <button type="button" className="btn ghost icon-button profile-close" aria-label="Đóng hồ sơ" onClick={() => dialog.current?.close()}>×</button>
+          <h2 id="profile-title" ref={heading} tabIndex={-1}>Tài khoản</h2>
+          <button type="button" className="btn ghost icon-button profile-close" aria-label="Đóng menu tài khoản" onClick={() => dialog.current?.close()}><XIcon aria-hidden="true" /></button>
         </header>
         <div className="profile-body">
-          {authMode ? (
-            <AccountForm key={authMode} mode={authMode} onSuccess={(user) => {
-              setAccount(user);
-              setMode(undefined);
-            }} onCancel={() => setMode(undefined)} />
-          ) : (
-            <>
-              <Link href="/" className="profile-course-link" onNavigate={() => dialog.current?.close()}>
-                <span className="profile-course-art" aria-hidden="true">
-                  <Mascot pose="reading" />
-                </span>
-                <span className="profile-course-info">
-                  <span>Khóa đang học</span>
-                  <strong>{course.name}</strong>
-                </span>
-                <span className="profile-course-action">Đổi ngôn ngữ <ArrowRightIcon aria-hidden="true" /></span>
-              </Link>
-              <div className="profile-account-panel">
-                {account ? (
-                  <div className="profile-signed-in">
-                    <AccountAvatar src={avatar} />
-                    <div className="profile-account-identity">
-                      <strong>{account.name}</strong>
-                      <small>{account.email}</small>
-                    </div>
-                    <button type="button" className="btn ghost" disabled={leaving} onClick={signOut}>Đăng xuất</button>
-                  </div>
-                ) : (
-                  <div className="button-row">
-                    <button type="button" className="btn" onClick={() => setMode("register")}>Đăng ký</button>
-                    <button type="button" className="btn ghost" onClick={() => setMode("login")}>Đăng nhập</button>
-                  </div>
-                )}
-                {accountError && <p className="profile-error bad" role="alert">{accountError}</p>}
-              </div>
-              <h3 className="profile-local-heading">Hồ sơ học trên trình duyệt</h3>
-              <p className="ipa profile-local-help">Mỗi hồ sơ lưu tiến độ học riêng trong trình duyệt này.</p>
-              {profiles.length > 0 && (
-                <ul className="profile-list" role="list" aria-label="Hồ sơ đã lưu">
-                  {profiles.map(({ key, name: label }) => (
-                    <li key={key}>
-                      <button type="button" className="profile-option" disabled={key === currentKey} onClick={() => changeProfile(() => key)}>
-                        <span>{label}</span>
-                        {key === currentKey ? <small>Đang dùng</small> : <span aria-hidden="true">→</span>}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <form onSubmit={create}>
-                <label className="profile-label" htmlFor="profile-name">Tên hồ sơ mới</label>
-                <Input id="profile-name" type="text" placeholder="Nhập tên hiển thị" autoComplete="nickname" required maxLength={PROFILE_NAME_LIMIT} value={name} onChange={(event) => setName(event.target.value)} />
-                {profiles.length === 0 && <p className="ipa">Hồ sơ đầu tiên tiếp tục từ tiến độ khách đã có.</p>}
-                <div className="row button-row">
-                  <button type="submit" className="btn">Tạo hồ sơ</button>
-                  {current && <button type="button" className="btn ghost" onClick={() => changeProfile(() => null)}>Về hồ sơ khách</button>}
+          <Link href="/" className="profile-course-link" onNavigate={() => dialog.current?.close()}>
+            <span className="profile-course-art" aria-hidden="true">
+              <Mascot pose="reading" />
+            </span>
+            <span className="profile-course-info">
+              <span>Khóa đang học</span>
+              <strong>{course.name}</strong>
+            </span>
+            <span className="profile-course-action">Đổi ngôn ngữ <ArrowRightIcon aria-hidden="true" /></span>
+          </Link>
+          <div className="profile-account-panel">
+            {account ? (
+              <div className="profile-signed-in">
+                <AccountAvatar src={avatar} />
+                <div className="profile-account-identity">
+                  <strong>{account.name}</strong>
+                  <small>{account.email}</small>
                 </div>
-              </form>
+                <button type="button" className="btn ghost" disabled={leaving} onClick={signOut}>Đăng xuất</button>
+              </div>
+            ) : (
+              <div className="button-row">
+                <button type="button" className="btn" aria-haspopup="dialog" onClick={() => openAuth("register")}>Đăng ký</button>
+                <button type="button" className="btn ghost" aria-haspopup="dialog" onClick={() => openAuth("login")}>Đăng nhập</button>
+              </div>
+            )}
+            {accountError && <p className="profile-error bad" role="alert">{accountError}</p>}
+          </div>
+          {profiles.length > 0 && (
+            <div role="group" aria-labelledby="saved-profiles-title">
+              <h3 className="profile-local-heading" id="saved-profiles-title">Hồ sơ đã lưu</h3>
+              <ul className="profile-list" role="list">
+                {profiles.map(({ key, name: label }) => (
+                  <li key={key}>
+                    <button type="button" className="profile-option" disabled={key === currentKey} onClick={() => changeProfile(key)}>
+                      <span>{label}</span>
+                      {key === currentKey ? <small>Đang dùng</small> : <span aria-hidden="true">→</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {current && <button type="button" className="btn ghost" onClick={() => changeProfile(null)}>Về hồ sơ khách</button>}
               {error && <p className="profile-error bad" role="alert">{error}</p>}
-            </>
+            </div>
           )}
         </div>
       </dialog>
+      {mode && <AccountDialog initialMode={mode} onDismiss={returnToProfile} onSuccess={returnToProfile} />}
     </>
   );
 }

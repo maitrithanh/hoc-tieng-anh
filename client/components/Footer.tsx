@@ -10,7 +10,7 @@ export default function Footer({ language }: { language: Language }) {
         <div>
           <Brand />
           <p>{language.name} · {language.range}</p>
-          <Link href={href("#gop-y")}>Góp ý</Link>
+          <Link href="/#gop-y">Góp ý</Link>
         </div>
         <div>
           <h4>Học</h4>
@@ -30,7 +30,7 @@ export default function Footer({ language }: { language: Language }) {
         </div>
       </div>
       <div className="wrap course-footer-mobile">
-        <Link href={href("#gop-y")}>Góp ý</Link>
+        <Link href="/#gop-y">Góp ý</Link>
         <Link href="/">Đổi ngôn ngữ</Link>
       </div>
     </footer>

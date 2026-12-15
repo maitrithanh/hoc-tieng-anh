@@ -14,9 +14,10 @@ export type Progress = {
   days: string[];
   weeklyGoal: number | null;
   goalPromptDismissed: boolean;
+  placementPromptDismissed: boolean;
 };
 
-const EMPTY: Progress = { done: {}, tests: {}, known: {}, writing: {}, days: [], weeklyGoal: null, goalPromptDismissed: false };
+const EMPTY: Progress = { done: {}, tests: {}, known: {}, writing: {}, days: [], weeklyGoal: null, goalPromptDismissed: false, placementPromptDismissed: false };
 const listeners = new Set<() => void>();
 const cache = new Map<LanguageCode, { key: string; progress: Progress }>();
 
@@ -75,7 +76,7 @@ export function useProgressActions() {
   return {
     update: (change: (p: Progress) => Partial<Progress>) => update(change, code),
     studied: () => studied(code),
-    resetProgress: () => update(({ weeklyGoal, goalPromptDismissed }) => ({ ...EMPTY, weeklyGoal, goalPromptDismissed }), code),
+    resetProgress: () => update(({ weeklyGoal, goalPromptDismissed, placementPromptDismissed }) => ({ ...EMPTY, weeklyGoal, goalPromptDismissed, placementPromptDismissed }), code),
   };
 }
 

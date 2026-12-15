@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import AccountForm from "@/components/AccountForm";
+import { LockKeyholeIcon } from "lucide-react";
+import AccountDialog from "@/components/AccountDialog";
 import { ACCOUNT_SESSION_CHANGED, ApiRequestError, apiGet, type AccountMode } from "@/lib/account";
 
 export function useCourseResource<T>(path: string | null) {
@@ -42,19 +43,17 @@ export function useCourseResource<T>(path: string | null) {
 function CourseSignIn() {
   const [mode, setMode] = useState<AccountMode>();
   return (
-    <div className="card stack">
-      <h2>{mode === "register" ? "Tạo tài khoản" : "Đăng nhập để tiếp tục"}</h2>
-      {mode ? (
-        <AccountForm key={mode} mode={mode} onCancel={() => setMode(undefined)} onSuccess={() => setMode(undefined)} />
-      ) : (
-        <>
-          <p>Bạn có thể học thử bài đầu của mỗi khóa. Đăng nhập để mở các bài và bài thi còn lại.</p>
-          <div className="button-row">
-            <button type="button" className="btn" onClick={() => setMode("login")}>Đăng nhập</button>
-            <button type="button" className="btn ghost" onClick={() => setMode("register")}>Tạo tài khoản</button>
-          </div>
-        </>
-      )}
+    <div className="card course-sign-in">
+      <span className="course-sign-in-icon"><LockKeyholeIcon aria-hidden="true" /></span>
+      <div>
+        <h2>Đăng nhập để tiếp tục</h2>
+        <p>Bạn có thể học thử bài đầu của mỗi khóa. Đăng nhập để mở các bài và bài thi còn lại.</p>
+        <div className="row button-row">
+          <button type="button" className="btn" aria-haspopup="dialog" onClick={() => setMode("login")}>Đăng nhập</button>
+          <button type="button" className="btn ghost" aria-haspopup="dialog" onClick={() => setMode("register")}>Tạo tài khoản</button>
+        </div>
+      </div>
+      {mode && <AccountDialog initialMode={mode} onDismiss={() => setMode(undefined)} onSuccess={() => setMode(undefined)} />}
     </div>
   );
 }

@@ -1,10 +1,9 @@
 import type { Progress } from "./store";
-import { LANGUAGES, type LanguageCode } from "./languages.ts";
+import type { LanguageCode } from "./languages.ts";
 
 const GUEST_KEY = "lentrinh";
 const PREFIX = "lentrinh:profile:";
 const ACTIVE_KEY = "lentrinh:active-profile";
-export const PROFILE_NAME_LIMIT = 36;
 
 type Profile = { key: string; name: string };
 type ProfileData = { name: string; progress: Partial<Progress> };
@@ -75,33 +74,4 @@ export function selectProfile(key: string | null) {
   }
   if (!readProfile(key)) throw new Error("Không tìm thấy hồ sơ.");
   sessionStorage.setItem(ACTIVE_KEY, key);
-}
-
-export function createProfile(name: string) {
-  const cleaned = name.trim().normalize("NFC");
-  if (!cleaned || cleaned.length > PROFILE_NAME_LIMIT) throw new Error(`Nhập tên từ 1 đến ${PROFILE_NAME_LIMIT} ký tự.`);
-  const profiles = listProfiles();
-  if (profiles.some((profile) => profile.name.toLocaleLowerCase("vi") === cleaned.toLocaleLowerCase("vi"))) {
-    throw new Error("Tên này đã có. Hãy chọn hồ sơ trong danh sách.");
-  }
-
-  const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  const key = `${PREFIX}${id}`;
-  const progress = profiles.length === 0 ? loadProgress(GUEST_KEY) : {};
-  if (profiles.length === 0) {
-    const inherited = LANGUAGES.filter(({ code }) => code !== "en")
-      .map(({ code }) => [progressStorageKey(key, code), loadProgress(GUEST_KEY, code)] as const);
-    try {
-      for (const [courseKey, courseProgress] of inherited) {
-        if (Object.keys(courseProgress).length) localStorage.setItem(courseKey, JSON.stringify(courseProgress));
-      }
-      localStorage.setItem(key, JSON.stringify({ name: cleaned, progress }));
-    } catch (error) {
-      for (const [courseKey] of inherited) localStorage.removeItem(courseKey);
-      throw error;
-    }
-    return key;
-  }
-  localStorage.setItem(key, JSON.stringify({ name: cleaned, progress }));
-  return key;
 }

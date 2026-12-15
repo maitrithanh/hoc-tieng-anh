@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createProfile, currentProgressKey, listProfiles, loadProgress, saveProgress, selectProfile } from "../lib/profiles.ts";
+import { currentProgressKey, listProfiles, loadProgress, saveProgress, selectProfile } from "../lib/profiles.ts";
 import type { Progress } from "../lib/store.ts";
 
 function memoryStorage() {
@@ -14,7 +14,7 @@ function memoryStorage() {
   };
 }
 
-test("hồ sơ đầu tiên kế thừa tiến độ khách và mỗi hồ sơ lưu riêng", (t) => {
+test("hồ sơ đã tạo từ trước vẫn đọc được và lưu riêng tiến độ theo khóa", (t) => {
   for (const key of ["localStorage", "sessionStorage"]) {
     const original = Object.getOwnPropertyDescriptor(globalThis, key);
     Object.defineProperty(globalThis, key, { configurable: true, value: memoryStorage() });
@@ -25,20 +25,21 @@ test("hồ sơ đầu tiên kế thừa tiến độ khách và mỗi hồ sơ l
   }
 
   const guest = currentProgressKey();
-  const original: Progress = { done: { "a1-0": true }, tests: {}, known: {}, writing: {}, days: [], weeklyGoal: 5, goalPromptDismissed: true };
+  const original: Progress = { done: { "a1-0": true }, tests: {}, known: {}, writing: {}, days: [], weeklyGoal: 5, goalPromptDismissed: true, placementPromptDismissed: true };
   saveProgress(guest, original);
   const japanese: Progress = { ...original, done: { "nhap-mon-0": true }, weeklyGoal: 3, goalPromptDismissed: false };
   saveProgress(guest, japanese, "ja");
 
-  const first = createProfile("  Mai  ");
+  const first = "lentrinh:profile:mai";
+  const second = "lentrinh:profile:an";
+  localStorage.setItem(first, JSON.stringify({ name: "Mai", progress: original }));
+  localStorage.setItem(`lentrinh:course:ja:${first}`, JSON.stringify(japanese));
+  localStorage.setItem(second, JSON.stringify({ name: "An", progress: {} }));
   selectProfile(first);
   assert.equal(currentProgressKey(), first);
   assert.deepEqual(loadProgress(first), original);
   assert.deepEqual(loadProgress(first, "ja"), japanese);
   assert.deepEqual(loadProgress(first, "ko"), {});
-  assert.throws(() => createProfile("mai"), /Tên này đã có/);
-
-  const second = createProfile("An");
   selectProfile(second);
   assert.deepEqual(loadProgress(second), {});
   saveProgress(second, { ...original, done: { "b1-0": true } });

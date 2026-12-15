@@ -90,11 +90,10 @@ section{padding-block:32px}
 .profile-dialog::backdrop{background:#11292190;backdrop-filter:blur(4px)}
 .profile-dialog[open]{animation:profile-enter .22s ease-out}
 @keyframes profile-enter{from{opacity:.55;transform:translateY(8px) scale(.985)}}
-.profile-heading{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:12px;padding:clamp(16px,4vw,25px);background:linear-gradient(135deg,var(--primary-light),var(--surface-light))}
+.profile-heading{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:clamp(16px,4vw,25px);background:linear-gradient(135deg,var(--primary-light),var(--surface-light))}
 .profile-heading img{width:clamp(40px,8vw,56px);height:auto}
 .profile-heading h2{margin:1px 0 4px;font-size:1.5rem}
 .profile-heading h2:focus{outline:none}
-.profile-heading p{margin:0;color:var(--muted);font-size:.85rem}
 .btn.profile-close{font-size:1.4rem;line-height:1}
 .profile-body{padding:clamp(16px,4vw,25px)}
 .profile-course-link{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-bottom:18px;padding:9px 11px;border-radius:15px;background:linear-gradient(120deg,var(--primary-light),var(--sunken));color:var(--fg);-webkit-tap-highlight-color:transparent;transition:box-shadow .16s ease}
@@ -106,34 +105,21 @@ section{padding-block:32px}
 .profile-course-info strong{font-size:.96rem}
 .profile-course-action{display:flex;align-items:center;gap:5px;color:var(--primary);font-size:.8rem;font-weight:750;white-space:nowrap}
 .profile-course-action svg{flex:none;width:15px;height:15px}
-.profile-list{display:grid;gap:7px;max-height:36vh;overflow:auto;list-style:none;padding:3px;margin:-3px -3px 15px}
+.profile-list{display:grid;gap:7px;max-height:36vh;overflow:auto;list-style:none;padding:3px;margin:0 -3px 9px}
 .profile-option{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:var(--control-size);padding:8px var(--control-padding);border:0;border-radius:var(--control-radius);background:var(--sunken);color:var(--fg);font:inherit;font-size:var(--control-font-size);font-weight:650;text-align:start;cursor:pointer}
 .profile-option span:first-child{overflow-wrap:anywhere}
 .profile-option:hover:not(:disabled),.profile-option:disabled{background:var(--primary-light);color:var(--primary)}
 .profile-option:disabled{cursor:default}
 .profile-option small{font-size:.75rem;white-space:nowrap}
-.profile-label{display:block;margin-bottom:5px;font-weight:750;font-size:.875rem}
 .profile-error{margin:10px 0 0}
 .profile-account-panel{margin-block:16px 18px}
+.profile-account-panel:last-child{margin-block-end:0}
 .profile-account-panel>.button-row{margin-top:0;width:100%}
 .profile-signed-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;background:var(--sunken);border-radius:16px}
 .profile-signed-in .profile-avatar{width:44px;height:44px}
 .profile-account-identity{display:grid;flex:1 1 120px;min-width:0;line-height:1.3;overflow-wrap:anywhere}
 .profile-account-identity small{color:var(--muted)}
-.profile-local-heading{font-size:1rem}
-.profile-local-help{margin:3px 0 12px}
-.account-form{display:grid;gap:12px;padding:clamp(12px,4vw,18px);background:var(--sunken);border-radius:16px}
-.account-form>label{display:grid;gap:4px;font-size:.875rem;font-weight:700}
-.account-form .row{margin:0}
-.account-form [data-slot=input]{background:var(--surface)}
-.account-photo-picker{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 12px;border-radius:14px;background:var(--surface)}
-.account-photo-controls{flex:1 1 175px;min-width:0}
-.account-photo-controls p{margin:6px 0 0;color:var(--muted);font-size:.79rem;line-height:1.35}
-.account-photo-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
-.account-photo-input:focus-visible+label{outline:2px solid var(--focus);outline-offset:3px}
-.account-photo-input:disabled+label{opacity:.55;pointer-events:none}
-.account-photo-picker .profile-avatar,.account-photo-preview{display:block;width:54px;height:54px;border-radius:50%;box-shadow:0 0 0 2px var(--surface),0 3px 7px var(--shade)}
-.account-photo-preview{object-fit:cover}
+.profile-local-heading{margin-bottom:7px;font-size:1rem}
 @media(max-width:420px){
   .nav .wrap{--nav-gap:8px}
   .nav .account-button{max-width:144px;gap:5px;padding-inline:7px}

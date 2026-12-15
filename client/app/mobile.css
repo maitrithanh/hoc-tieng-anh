@@ -71,7 +71,6 @@
     margin: 0 calc(-1 * var(--screen-right)) 0 calc(-1 * var(--screen-left));
     border-radius: 0;
   }
-  .home .feedback-panel { scroll-margin-top: calc(var(--mobile-header) + 12px); }
   .lesson-heading,.page-heading {
     margin-top: 0;
     margin-left: calc(-1 * var(--screen-left));

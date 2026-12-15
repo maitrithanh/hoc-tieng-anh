@@ -10,7 +10,7 @@ import { longestStreak, streak } from "@/lib/text";
 import "@/app/study-habit.css";
 import WeeklyGoalSetup from "./WeeklyGoalSetup";
 
-export default function StudyHabit({ compact = false }: { compact?: boolean }) {
+export default function StudyHabit({ compact = false, allowGoalPrompt = true }: { compact?: boolean; allowGoalPrompt?: boolean }) {
   const { code } = useCourse();
   const { days, weeklyGoal, goalPromptDismissed } = useProgress();
   const today = useToday();
@@ -37,7 +37,7 @@ export default function StudyHabit({ compact = false }: { compact?: boolean }) {
             <span>Mục tiêu tuần</span>
             {weeklyGoal !== null && <strong>{weeklyGoal} ngày/tuần</strong>}
           </div>
-          <WeeklyGoalSetup autoOpen={compact && !goalPromptDismissed} weeklyGoal={weeklyGoal} />
+          <WeeklyGoalSetup autoOpen={compact && allowGoalPrompt && !goalPromptDismissed} weeklyGoal={weeklyGoal} />
         </div>
         <ul className="habit-week" role="list" aria-label="Tuần này, từ thứ Hai đến Chủ nhật">
           {week.map((day) => (
