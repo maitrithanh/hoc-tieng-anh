@@ -68,7 +68,7 @@ final class CourseContent
             return array_map(function (string $raw) use ($lesson): array {
                 [$word, $ipa, $vi, $ex] = explode('|', $raw, 4);
 
-                return ['word' => $word, 'ipa' => $ipa, 'vi' => $vi, 'ex' => $ex, 'level' => $lesson->level_code];
+                return ['word' => $word, 'ipa' => $ipa, 'vi' => $vi, 'ex' => $ex, 'level' => $lesson->level_code, 'topic' => $lesson->title];
             }, $this->decode($lesson->content)['v'] ?? []);
         })->all();
     }

@@ -3,11 +3,11 @@
 import { useLinkStatus } from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import PaperLoading from "./PaperLoading";
+import { ScreenSkeleton } from "./CourseSkeleton";
 
 export function CourseLinkLoading() {
   const { pending } = useLinkStatus();
-  return pending ? createPortal(<PaperLoading fullScreen />, document.body) : null;
+  return pending ? createPortal(<ScreenSkeleton />, document.body) : null;
 }
 
 export default function AtlasCatalog({ children }: { children: ReactNode }) {

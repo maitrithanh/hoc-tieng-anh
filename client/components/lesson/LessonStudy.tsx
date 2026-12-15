@@ -1,15 +1,21 @@
 "use client";
 
 import CourseResource from "@/components/course/CourseResource";
-import LessonTest from "@/components/lesson/LessonTest";
-import Listen from "@/components/lesson/Listen";
-import Speak from "@/components/lesson/Speak";
-import Write, { Translate } from "@/components/lesson/Write";
-import Quiz from "@/components/Quiz";
+import { ContentSkeleton } from "@/components/CourseSkeleton";
+import { Translate } from "@/components/lesson/Write";
+import dynamic from "next/dynamic";
 import SayButton from "@/components/SayButton";
 import VocabTable from "@/components/VocabTable";
 import { lessonKey, parseWord } from "@/lib/course-content";
 import type { LessonContent } from "@/lib/types";
+
+// Mỗi tab chỉ tải mã của nó khi được mở.
+const loading = () => <ContentSkeleton />;
+const LessonTest = dynamic(() => import("@/components/lesson/LessonTest"), { loading });
+const Listen = dynamic(() => import("@/components/lesson/Listen"), { loading });
+const Speak = dynamic(() => import("@/components/lesson/Speak"), { loading });
+const Write = dynamic(() => import("@/components/lesson/Write"), { loading });
+const Quiz = dynamic(() => import("@/components/Quiz"), { loading });
 
 export type LessonTab = "grammar" | "vocab" | "listen" | "speak" | "read" | "write" | "test";
 

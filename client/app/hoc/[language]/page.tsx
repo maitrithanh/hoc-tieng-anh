@@ -4,7 +4,6 @@ import Link from "next/link";
 import LevelCards from "@/components/LevelCards";
 import Mascot from "@/components/Mascot";
 import PracticeCard from "@/components/PracticeCard";
-import Quiz from "@/components/Quiz";
 import StudyToday from "@/components/StudyToday";
 import { lessonKey, levelSummaries } from "@/lib/course-content";
 import "../../home.css";
@@ -60,12 +59,6 @@ export default async function Home({ params }: { params: Promise<{ language: str
         </div>
         <LevelCards levels={levelSummaries(course)} />
       </section>
-      {firstLesson && (
-        <section>
-          <h2>Thử một câu</h2>
-          <Quiz submitText="Xem lời giải" spec={{ kind: "sample", level: firstLevel.id, lesson: firstLesson.id }} />
-        </section>
-      )}
     </div>
   );
 }

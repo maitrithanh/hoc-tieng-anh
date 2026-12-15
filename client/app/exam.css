@@ -33,10 +33,47 @@
 .exam-feature-badges img:nth-child(2) { position: relative; z-index: 1; width: 44%; }
 .exam-feature-badges img:last-child { transform: translate(-9%, 6%) rotate(12deg); }
 .exam-catalog-title { margin-top: 24px; }
-.exam-catalog-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-a.exam-catalog-card { display: grid; grid-template-columns: 61px minmax(0, 1fr) auto; align-items: center; gap: 9px; }
-.exam-catalog-card p { margin: 2px 0 0; font-size: .86rem; }
-.exam-catalog-card > svg { color: var(--primary); }
+.exam-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (min-width: 900px) { .exam-catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .exam-catalog-grid { grid-template-columns: minmax(0, 1fr); } }
+a.exam-catalog-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 22px 16px 18px;
+  text-align: center;
+  border-radius: 24px;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+a.exam-catalog-card:hover { transform: translateY(-3px); box-shadow: 0 18px 32px -18px var(--shade); }
+/* Huy hiệu nằm trên một quầng sáng tròn để nổi khỏi nền thẻ. */
+.exam-catalog-card > span:first-child { position: relative; display: grid; place-items: center; width: 112px; height: 104px; margin-bottom: 6px; }
+.exam-catalog-card > span:first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 20%, transparent), transparent);
+}
+.exam-catalog-card .exam-badge { position: relative; filter: drop-shadow(0 8px 10px #0a2b2540); }
+.exam-catalog-card h3 { font-size: 1.05rem; letter-spacing: -.01em; }
+.exam-catalog-card p { margin: 2px 0 0; font-size: .84rem; color: var(--muted); }
+.exam-catalog-card .ipa { margin-top: 8px; padding: 4px 12px; border-radius: 999px; background: var(--sunken); color: var(--muted); font-size: .78rem; font-weight: 750; }
+.exam-catalog-go {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.exam-catalog-card:hover .exam-catalog-go { background: var(--primary); color: var(--on-primary); transform: translateX(2px); }
 
 .exam-session { padding-bottom: 12px; }
 .exam-session-header {
@@ -115,6 +152,7 @@ a.exam-catalog-card { display: grid; grid-template-columns: 61px minmax(0, 1fr) 
 .exam-question-grid button[data-answered="true"] { background: var(--primary-light); color: var(--primary); }
 .exam-question-grid button[aria-current] { border: 2px solid var(--primary); color: var(--fg); }
 .exam-question-grid button svg { position: absolute; top: 3px; right: 3px; color: var(--fg); fill: #eda742; }
+.exam-question-grid button svg.answered-check { right: auto; left: 4px; color: var(--primary); fill: none; }
 .exam-navigator-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; color: var(--muted); font-size: .78rem; }
 .exam-navigator-legend span { display: inline-flex; gap: 4px; align-items: center; }
 .exam-navigator-legend span:first-child svg { color: var(--primary); }
@@ -136,7 +174,7 @@ body:has(.exam-dialog[open]) { overflow: hidden; }
   color: var(--fg);
   box-shadow: var(--shadow-raised);
 }
-.exam-dialog::backdrop { background: #102a2488; }
+.exam-dialog::backdrop { background: #102a2470; backdrop-filter: blur(10px) saturate(1.4); }
 .exam-dialog p { color: var(--muted); }
 .exam-dialog .button-row { width: 100%; }
 .exam-picker[open] { display: grid; align-content: start; gap: 12px; }
@@ -164,11 +202,12 @@ body:has(.exam-dialog[open]) { overflow: hidden; }
 }
 .exam-level-grid li[data-reached="true"] { background: var(--primary-light); border-color: var(--primary); }
 .exam-level-grid li span { font-size: .77rem; color: var(--muted); }
-.exam-level-grid progress { width: min(100%, 82px); height: 5px; }
+.exam-level-grid progress { width: min(100%, 82px); height: 6px; }
 .exam-review-heading,.exam-review-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .exam-review-heading { justify-content: space-between; margin-bottom: 12px; }
 .exam-review-heading h2 { margin: 0; }
-.exam-review-filters button[aria-pressed="true"] { --btn-face: var(--primary-light); --btn-outline: var(--primary); }
+.exam-review-filters button[aria-pressed="true"] { --btn-face: var(--primary-light); --btn-hover: var(--primary-light); --btn-outline: var(--primary); --btn-ink: var(--primary); }
+[data-theme="dark"] .exam-review-filters button[aria-pressed="true"] { --btn-ink: #dcefe6; }
 .exam-review-item summary {
   display: grid;
   grid-template-columns: max-content minmax(0,1fr) max-content auto;

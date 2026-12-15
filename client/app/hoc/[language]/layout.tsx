@@ -3,6 +3,7 @@ import AchievementNotice from "@/components/AchievementNotice";
 import { CourseProvider } from "@/components/CourseContext";
 import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
+import RememberLanguage from "@/components/RememberLanguage";
 import { requireLanguage } from "@/lib/course-page";
 import { LANGUAGES } from "@/lib/languages";
 
@@ -20,6 +21,7 @@ export default async function CourseLayout({ children, params }: LayoutProps<"/h
   return (
     <CourseProvider key={language.code} language={language}>
       <div className="course-shell" data-course={language.code}>
+        <RememberLanguage />
         <Nav />
         <main>{children}</main>
         <Footer language={language} />

@@ -27,6 +27,7 @@ export default function ExamNavigator({ answers, marked, current, onSelect }: {
               onClick={() => onSelect(i)}
             >
               {i + 1}
+              {answer !== null && <CheckIcon className="answered-check" size={11} strokeWidth={3} aria-hidden="true" />}
               {flagged && <BookmarkIcon size={11} aria-hidden="true" />}
             </button>
           );

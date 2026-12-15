@@ -1,18 +1,35 @@
 "use client";
 
-import Image from "next/image";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRightIcon, ChevronDownIcon, XIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, ChevronDownIcon, PlusIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ACCOUNT_SESSION_CHANGED, accountAvatarUrl, getAccount, logoutAccount, type Account, type AccountMode } from "@/lib/account";
 import { currentProgressKey, listProfiles, selectProfile } from "@/lib/profiles";
+import { coursePath, findLanguage, readLearning, CHOOSE_LANGUAGE_PATH, type LanguageCode } from "@/lib/languages";
 import { useHydrated } from "@/lib/store";
+import { Skeleton } from "@/components/ui/skeleton";
 import AccountAvatar from "./AccountAvatar";
-import AccountDialog from "./AccountDialog";
 import { useCourse } from "./CourseContext";
 import Mascot from "./Mascot";
+import ThemeSetting from "./ThemeSetting";
 
-function AccountSummary({ course, name, avatar }: { course: string; name?: string; avatar?: string }) {
+// Hộp thoại chỉ tải khi người dùng mở.
+const AccountDialog = dynamic(() => import("@/components/AccountDialog"));
+
+function AccountSummary({ course, name, avatar, loading }: { course: string; name?: string; avatar?: string; loading?: boolean }) {
+  if (loading) {
+    return (
+      <>
+        <Skeleton className="skeleton-circle" style={{ width: 36, height: 36 }} />
+        <span className="account-copy">
+          <Skeleton style={{ width: 72, height: 12, marginBottom: 5 }} />
+          <Skeleton style={{ width: 52, height: 10 }} />
+        </span>
+        <ChevronDownIcon className="account-chevron" aria-hidden="true" />
+      </>
+    );
+  }
   return (
     <>
       <AccountAvatar src={avatar} />
@@ -30,6 +47,7 @@ function AccountMenu() {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [profiles, setProfiles] = useState(listProfiles);
+  const [learning, setLearning] = useState(readLearning);
   const [currentKey] = useState(currentProgressKey);
   const [error, setError] = useState("");
   const [account, setAccount] = useState<Account | null>();
@@ -69,6 +87,7 @@ function AccountMenu() {
 
   function open() {
     setProfiles(listProfiles());
+    setLearning(readLearning());
     setError("");
     const panel = dialog.current;
     if (!panel) return;
@@ -116,7 +135,7 @@ function AccountMenu() {
   return (
     <>
       <button className="btn ghost account-button" type="button" aria-haspopup="dialog" onClick={open}>
-        <AccountSummary course={course.name} name={account?.name ?? current?.name} avatar={avatar} />
+        <AccountSummary course={course.name} name={account?.name ?? current?.name} avatar={avatar} loading={account === undefined && !current} />
       </button>
       <dialog
         className="profile-dialog"
@@ -124,21 +143,11 @@ function AccountMenu() {
         aria-labelledby="profile-title"
       >
         <header className="profile-heading">
-          <Image src="/icon.png" alt="" width={56} height={56} unoptimized />
           <h2 id="profile-title" ref={heading} tabIndex={-1}>Tài khoản</h2>
           <button type="button" className="btn ghost icon-button profile-close" aria-label="Đóng menu tài khoản" onClick={() => dialog.current?.close()}><XIcon aria-hidden="true" /></button>
         </header>
         <div className="profile-body">
-          <Link href="/" className="profile-course-link" onNavigate={() => dialog.current?.close()}>
-            <span className="profile-course-art" aria-hidden="true">
-              <Mascot pose="reading" />
-            </span>
-            <span className="profile-course-info">
-              <span>Khóa đang học</span>
-              <strong>{course.name}</strong>
-            </span>
-            <span className="profile-course-action">Đổi ngôn ngữ <ArrowRightIcon aria-hidden="true" /></span>
-          </Link>
+          <div className="profile-group">
           <div className="profile-account-panel">
             {account ? (
               <div className="profile-signed-in">
@@ -147,7 +156,7 @@ function AccountMenu() {
                   <strong>{account.name}</strong>
                   <small>{account.email}</small>
                 </div>
-                <button type="button" className="btn ghost" disabled={leaving} onClick={signOut}>Đăng xuất</button>
+                <button type="button" className="profile-signout" disabled={leaving} onClick={signOut}>Đăng xuất</button>
               </div>
             ) : (
               <div className="button-row">
@@ -156,6 +165,28 @@ function AccountMenu() {
               </div>
             )}
             {accountError && <p className="profile-error bad" role="alert">{accountError}</p>}
+          </div>
+          <div className="profile-languages">
+            <p className="profile-group-label" id="learning-title">Ngôn ngữ đang học</p>
+            <ul role="list" aria-labelledby="learning-title">
+              {[course.code, ...learning.filter((code) => code !== course.code)].map((code) => findLanguage(code)).filter((language) => language !== undefined).map((language) => {
+                const active = language.code === course.code;
+                return (
+                  <li key={language.code}>
+                    <Link className="profile-language" href={coursePath(language.code as LanguageCode)} aria-current={active ? "true" : undefined} onNavigate={() => dialog.current?.close()}>
+                      <span className="profile-course-art" aria-hidden="true"><Mascot pose="reading" variant={language.code as LanguageCode} /></span>
+                      <span className="profile-course-info"><strong>{language.name}</strong><span>{language.range}</span></span>
+                      {active ? <span className="profile-language-state"><CheckIcon aria-hidden="true" /> Đang học</span> : <span className="profile-language-state">Chuyển <ArrowRightIcon aria-hidden="true" /></span>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <Link href={CHOOSE_LANGUAGE_PATH} className="profile-add-language" onNavigate={() => dialog.current?.close()}>
+              <span aria-hidden="true"><PlusIcon /></span> Học thêm ngôn ngữ
+            </Link>
+          </div>
+            <ThemeSetting />
           </div>
           {profiles.length > 0 && (
             <div role="group" aria-labelledby="saved-profiles-title">
@@ -185,7 +216,7 @@ export default function ProfileMenu() {
   const course = useCourse();
   return useHydrated() ? <AccountMenu /> : (
     <button className="btn ghost account-button" type="button" disabled>
-      <AccountSummary course={course.name} />
+      <AccountSummary course={course.name} loading />
     </button>
   );
 }

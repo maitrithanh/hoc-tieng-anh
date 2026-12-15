@@ -18,7 +18,8 @@
   isolation: isolate;
   overflow-x: clip;
   min-height: 100svh;
-  padding-bottom: clamp(40px, 6vw, 88px);
+  display: flex;
+  flex-direction: column;
   background:
     radial-gradient(ellipse at 80% 18%, var(--atlas-scene-light), transparent 57%),
     radial-gradient(ellipse at 11% 22%, var(--atlas-light), transparent 47%),
@@ -56,7 +57,7 @@
   min-height: clamp(72px, 7vw, 96px);
 }
 
-.atlas-main { min-height: auto; }
+.atlas-main { min-height: auto; flex: 1; padding-bottom: clamp(48px, 7vw, 88px); }
 
 .atlas-hero {
   position: relative;
@@ -169,6 +170,7 @@
 .atlas-slot { display: flex; min-width: 0; }
 
 .language-card {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -249,8 +251,8 @@
 .atlas-card-action span {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border: 1px solid color-mix(in srgb, var(--course-ink), transparent 65%);
   border-radius: 50%;
   transition: background-color 180ms ease, color 180ms ease;
@@ -264,7 +266,7 @@
 .atlas-support {
   --atlas-panel-padding: clamp(15px, 2.2vw, 26px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: clamp(20px, 3vw, 42px);
   margin-block-start: clamp(40px, 6vw, 72px);
@@ -296,16 +298,31 @@
 }
 
 .atlas-faq summary::-webkit-details-marker { display: none; }
+/* Dấu "+" vẽ bằng hai thanh để luôn nằm đúng tâm vòng tròn, không lệch theo font. */
 .atlas-faq summary span {
-  display: grid;
+  position: relative;
   flex: none;
-  place-items: center;
-  width: 27px;
+  width: 28px;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--primary-light);
   color: var(--atlas-accent);
+  font-size: 0;
+  transition: transform 180ms ease;
 }
+.atlas-faq summary span::before,
+.atlas-faq summary span::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  translate: -50% -50%;
+}
+.atlas-faq summary span::after { rotate: 90deg; }
 
 .atlas-faq details[open] summary span { transform: rotate(45deg); }
 .atlas-faq details p { margin: 0 0 13px; color: var(--atlas-muted); }
@@ -424,3 +441,125 @@
   from { opacity: 0.42; transform: perspective(820px) translateY(22px) rotateX(14deg) scale(0.97); }
   to { opacity: 1; transform: perspective(820px) translateY(0) rotateX(0) scale(1); }
 }
+
+/* Khóa đang học: thẻ có viền màu khóa và nhãn "Đang học" ở góc trên. */
+.atlas-learning {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 11px;
+  border: 1.5px solid #ffffff55;
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--course-ink) 86%, #fff), var(--course-ink));
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .01em;
+  box-shadow: inset 0 1px 0 #ffffff40, 0 8px 18px -8px color-mix(in srgb, var(--course-ink) 80%, #000);
+}
+.atlas-learning i { --dot: #8cf0b4; width: 9px; height: 9px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 3px #8cf0b440; }
+.atlas-learning b { font-weight: 800; padding-left: 8px; border-left: 1px solid #ffffff55; opacity: .92; }
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-learning i { animation: atlas-learning-pulse 1.8s ease-in-out infinite; }
+}
+@keyframes atlas-learning-pulse { 50% { box-shadow: 0 0 0 6px #8cf0b400; } }
+.language-card:has(.atlas-learning) { box-shadow: 0 0 0 2px var(--course-ink); }
+
+/* Đánh giá: hai hàng thẻ tự trượt ngược chiều, mép mờ dần. */
+.review-section { display: grid; gap: 18px; margin-block-start: clamp(40px, 6vw, 72px); }
+.review-section h2 { margin: 0; font-size: clamp(1.22rem, 2.15vw, 1.65rem); }
+.review-rows { display: grid; gap: 16px; margin-inline: calc(50% - 50vw); }
+.review-row {
+  overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.review-track { display: flex; width: max-content; animation: review-slide 60s linear infinite; }
+.review-row[data-reverse="true"] .review-track { animation-direction: reverse; animation-duration: 72s; }
+.review-row:hover .review-track, .review-row:focus-within .review-track { animation-play-state: paused; }
+.review-group { display: flex; gap: 16px; padding-inline-end: 16px; }
+@keyframes review-slide { to { transform: translateX(-50%); } }
+.review-card {
+  display: grid;
+  align-content: space-between;
+  gap: 12px;
+  width: clamp(260px, 28vw, 340px);
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--atlas-card-edge);
+  border-radius: 20px;
+  background: var(--atlas-card);
+  box-shadow: 0 14px 28px -22px #0a2b2599;
+}
+.review-stars { display: flex; gap: 2px; }
+
+
+.review-card blockquote { margin: 0; color: var(--atlas-ink); font-size: .94rem; line-height: 1.55; text-wrap: pretty; }
+.review-card figcaption { display: flex; align-items: center; gap: 10px; font-size: .86rem; }
+.review-card figcaption span:last-child { display: grid; line-height: 1.3; }
+.review-card figcaption small { color: var(--atlas-muted, #6b7a74); }
+.review-avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--primary-light); color: var(--primary); font-weight: 850; }
+@media (prefers-reduced-motion: reduce) {
+  .review-row { overflow-x: auto; -webkit-mask: none; mask: none; }
+  .review-track { animation: none; }
+  .review-group[aria-hidden] { display: none; }
+}
+
+.atlas-card-action span svg { transition: transform 180ms ease; }
+.language-card:hover .atlas-card-action span svg { transform: translateX(3px); }
+.language-card:hover .atlas-card-action span { background: var(--course-ink); color: var(--atlas-card); }
+
+/* Chân trang trang chọn ngôn ngữ. */
+.landing-footer {
+  margin-top: auto;
+  padding-block: clamp(32px, 5vw, 56px) 24px;
+  border-top: 1px solid var(--atlas-rule);
+  background: color-mix(in srgb, var(--atlas-card) 55%, transparent);
+  box-shadow: none;
+  color: var(--atlas-muted);
+}
+.landing-footer-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); }
+.landing-footer-brand p { max-width: 34ch; margin: 12px 0 0; line-height: 1.55; }
+.landing-footer nav { display: grid; align-content: start; gap: 10px; }
+.landing-footer h2 { margin: 0 0 4px; color: var(--atlas-ink); font-size: .95rem; }
+.landing-footer nav a { width: fit-content; color: var(--atlas-muted); font-size: .92rem; transition: color .15s ease; }
+.landing-footer nav a:hover { color: var(--atlas-ink); text-decoration: underline; text-underline-offset: 3px; }
+.landing-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: clamp(28px, 4vw, 44px);
+  padding-top: 18px;
+  border-top: 1px solid var(--atlas-rule);
+  font-size: .82rem;
+}
+@media (max-width: 640px) { .landing-footer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .landing-footer-brand { grid-column: 1 / -1; } }
+
+.landing-footer .landing-footer-legal { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.landing-footer-legal a { color: inherit; text-decoration: none; }
+.landing-footer-legal a:hover { color: var(--course-ink, var(--atlas-ink)); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Trang thông tin (chính sách, bảo mật, hướng dẫn). */
+.info-page { max-width: 760px; margin-inline: auto; padding-block: clamp(28px, 5vw, 56px) clamp(48px, 7vw, 88px); }
+.info-page h1 { margin: 0 0 8px; font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; color: var(--atlas-ink); }
+.info-page .info-lead { margin: 0 0 clamp(24px, 4vw, 40px); color: var(--atlas-muted); line-height: 1.6; }
+.info-page section { padding-block: 22px; border-top: 1px solid var(--atlas-rule); }
+.info-page h2 { margin: 0 0 10px; font-size: 1.15rem; color: var(--atlas-ink); }
+.info-page p, .info-page li { color: var(--atlas-muted); line-height: 1.7; }
+.info-page p { margin: 0 0 10px; }
+.info-page ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.info-page kbd { padding: 1px 7px; border: 1px solid var(--atlas-rule); border-radius: 6px; font: inherit; font-size: .85em; color: var(--atlas-ink); background: var(--atlas-card); }
+.info-page .info-note { margin-top: 28px; padding: 14px 16px; border: 1px solid var(--atlas-rule); border-radius: 14px; background: var(--atlas-card); font-size: .9rem; }
+
+.review-stars img { width: 18px; height: 18px; object-fit: contain; }
+.review-stars img[data-off] { filter: grayscale(1); opacity: .3; }
+
+.info-page { padding-block-start: clamp(16px, 3vw, 32px); }
+.info-header { justify-content: space-between; gap: 16px; }
+.info-back { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border: 1px solid var(--atlas-rule); border-radius: 999px; background: var(--atlas-card); color: var(--atlas-ink); font-weight: 600; font-size: .9rem; text-decoration: none; transition: transform .15s, border-color .15s; }
+.info-back:hover { transform: translateX(-2px); border-color: var(--atlas-accent); }
+.info-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }

@@ -5,6 +5,7 @@ import { coursePath, levelLabel } from "@/lib/languages";
 import Link from "next/link";
 import { useState } from "react";
 import { nextStudyStep, type StudyLevel } from "@/lib/study-plan";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated, useProgressActions, useProgress, useToday } from "@/lib/store";
 import type { CourseWord } from "@/lib/types";
 import SayButton from "./SayButton";
@@ -19,24 +20,32 @@ function DailyWord({ word, known }: { word: CourseWord; known: boolean }) {
   const [revealed, setRevealed] = useState(false);
 
   return (
-    <>
-      <p className="daily-term" lang={locale}>{word.word}</p>
-      <p className="daily-ipa">{word.ipa} <span>{word.level.toUpperCase()}</span></p>
-      <div className="row button-row">
-        <SayButton text={word.word} label="Nghe" voiceLocale={locale === "en-US" ? "en-GB" : undefined} />
-        <button type="button" className="btn ghost" aria-expanded={revealed} aria-controls="daily-meaning" onClick={() => setRevealed(!revealed)}>
-          {revealed ? "Ẩn nghĩa" : "Xem nghĩa"}
-        </button>
+    <div className="daily-layout">
+      <div className="daily-main">
+        <p className="daily-term" lang={locale}>{word.word}</p>
+        <p className="daily-ipa">{word.ipa} <span>{word.level.toUpperCase()}</span></p>
+        <div className="row button-row daily-foot">
+          <SayButton text={word.word} label="🔊 Nghe" voiceLocale={locale === "en-US" ? "en-GB" : undefined} />
+          <button type="button" className="btn ghost" disabled={known} onClick={() => {
+            update((p) => ({ known: { ...p.known, [word.word]: true } }));
+            studied();
+          }}>{known ? "✓ Đã thuộc" : "Đã thuộc"}</button>
+        </div>
       </div>
-      <div className="daily-meaning" id="daily-meaning" hidden={!revealed}>
-        <b>{word.vi}</b>
-        <p lang={locale}>{word.ex}</p>
-        <button type="button" className="btn" disabled={known} onClick={() => {
-          update((p) => ({ known: { ...p.known, [word.word]: true } }));
-          studied();
-        }}>{known ? "✓ Đã thuộc" : "Đánh dấu đã thuộc"}</button>
-      </div>
-    </>
+      {/* Nghĩa luôn có sẵn trong ô, chỉ bị làm mờ cho tới khi bấm: bố cục không đổi khi mở/đóng. */}
+      <button type="button" className="daily-meaning" aria-expanded={revealed} onClick={() => setRevealed(!revealed)}>
+        <span className="daily-meaning-body" aria-hidden={!revealed}>
+          <span className="daily-meaning-label">Nghĩa tiếng Việt</span>
+          <b>{word.vi}</b>
+          <span lang={locale}>“{word.ex}”</span>
+        </span>
+        <span className="daily-meaning-cta" aria-hidden="true">
+          <span className="daily-meaning-label">Nghĩa tiếng Việt</span>
+          <strong>Xem nghĩa</strong>
+        </span>
+        <span className="sr-only">{revealed ? "Ẩn nghĩa" : "Hiện nghĩa và câu ví dụ"}</span>
+      </button>
+    </div>
   );
 }
 
@@ -49,7 +58,7 @@ export default function StudyToday({ levels }: { levels: StudyLevel[] }) {
   const showPlacement = placement && levels.length > 0 && !progress.placementPromptDismissed &&
     progress.days.length === 0 && !Object.values(progress.done).some(Boolean) && !Object.keys(progress.tests).length;
   const today = useToday();
-  const { data: word } = useCourseResource<CourseWord | null>(today ? `/api/courses/${code}/daily-word?day=${today}` : null);
+  const { data: word, error: wordError } = useCourseResource<CourseWord | null>(today ? `/api/courses/${code}/daily-word?day=${today}` : null);
   const step = nextStudyStep(levels, progress);
   const nextLesson = step?.level.lessons[step.nextLesson];
   const level = step ? levelLabel(step.level.id) : undefined;
@@ -67,23 +76,43 @@ export default function StudyToday({ levels }: { levels: StudyLevel[] }) {
         <Link href={coursePath(code, "/tien-do")}>Xem tiến độ <span aria-hidden="true">↗</span></Link>
       </div>
       <div className="study-grid">
-        <article className="card study-next">
-          <div className="study-card-heading">
-            <h3>Gợi ý tiếp theo</h3>
-            <StudyIcon name={nextLesson ? "roadmap" : "test"} size={60} />
-          </div>
-          <p className="study-step">{step ? (nextLesson ? `${level} · Bài ${step.nextLesson + 1}` : `${level} · Bài thi`) : "Ôn tập"}</p>
-          <p className="study-title">{title}</p>
-          {step && (
-            <div className="study-progress">
-              <progress aria-label={`Bài hoàn thành cấp độ ${level}`} max={step.level.lessons.length} value={step.completed} />
-              <span>{step.completed}/{step.level.lessons.length} bài</span>
+        {!hydrated ? (
+          <article className="card study-next" aria-busy="true">
+            <div className="study-card-heading"><Skeleton className="skeleton-title" /></div>
+            <Skeleton className="skeleton-line" style={{ width: 80, height: 12, marginBottom: 10 }} />
+            <Skeleton className="skeleton-line" style={{ width: "78%", height: 26 }} />
+            <Skeleton className="skeleton-line" style={{ height: 8, borderRadius: 999, marginBlock: "18px 22px", width: "70%" }} />
+            <Skeleton style={{ width: 150, height: 44, borderRadius: 14, marginTop: "auto" }} />
+          </article>
+        ) : (
+          <article className="card study-next">
+            <div className="study-card-heading">
+              <h3>Gợi ý tiếp theo</h3>
+              <StudyIcon name={nextLesson ? "roadmap" : "test"} size={60} />
             </div>
-          )}
-          <Link className="btn" href={href}>{nextLesson ? "Vào bài học" : step ? "Vào bài thi" : "Xem lộ trình"} <span aria-hidden="true">→</span></Link>
-        </article>
+            <p className="study-step">{step ? (nextLesson ? `${level} · Bài ${step.nextLesson + 1}` : `${level} · Bài thi`) : "Ôn tập"}</p>
+            <p className="study-title">{title}</p>
+            {step && (
+              <div className="study-progress">
+                <progress aria-label={`Bài hoàn thành cấp độ ${level}`} max={step.level.lessons.length} value={step.completed} />
+                <span>{step.completed}/{step.level.lessons.length} bài</span>
+              </div>
+            )}
+            <Link className="btn" href={href}>{nextLesson ? "Vào bài học" : step ? "Vào bài thi" : "Xem lộ trình"} <span aria-hidden="true">→</span></Link>
+          </article>
+        )}
         <article className="card study-word">
           <div className="study-card-heading"><h3>Từ của ngày</h3><StudyIcon name="vocab" size={52} /></div>
+          {word === undefined && !wordError && (
+            <div className="daily-layout" aria-busy="true">
+              <div className="daily-main">
+                <Skeleton className="skeleton-line" style={{ width: "70%", height: 32, marginTop: 10 }} />
+                <Skeleton className="skeleton-line" style={{ width: "45%", height: 14, marginTop: 10 }} />
+                <div className="row daily-foot"><Skeleton style={{ width: 84, height: 44, borderRadius: 14 }} /><Skeleton style={{ width: 112, height: 44, borderRadius: 14 }} /></div>
+              </div>
+              <div className="daily-meaning"><Skeleton className="skeleton-line" style={{ width: "80%" }} /><Skeleton className="skeleton-line" style={{ width: "55%", marginTop: 10 }} /></div>
+            </div>
+          )}
           {word && <DailyWord key={`${today}-${word.word}`} word={word} known={Boolean(progress.known[word.word])} />}
         </article>
         <StudyHabit compact allowGoalPrompt={!showPlacement && !leavingForExam} />

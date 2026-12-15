@@ -1,3 +1,5 @@
+/* Hero tràn ra ngoài khung 1184px: cắt phần thừa ở body (clip không tạo vùng cuộn nên thanh menu dính vẫn chạy). */
+body:has(.home) { overflow-x: clip; }
 .home {
   --hero-back: #e6f1e2;
   --hero-glow: #e9efbf;
@@ -20,12 +22,15 @@
   grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
   align-items: center;
   gap: 16px;
-  margin-top: 26px;
-  padding: clamp(24px, 4.1vw, 56px);
-  border-radius: 32px;
+  /* Tràn hết chiều ngang, sát thanh menu; nội dung vẫn thẳng hàng với phần còn lại của trang. */
+  margin-block: 0 4px;
+  margin-inline: calc(50% - 50vw);
+  padding-block: clamp(28px, 4.1vw, 56px);
+  padding-inline: max(clamp(16px, 2.5vw, 28px), calc((100vw - 1184px) / 2 + clamp(16px, 2.5vw, 28px)));
+  border-radius: 0;
   overflow: clip;
   background: radial-gradient(ellipse at 80% 66%, var(--hero-glow), transparent 58%), var(--hero-back);
-  box-shadow: var(--shadow);
+  box-shadow: none;
 }
 
 .hero-copy { position: relative; z-index: 1; }
@@ -62,7 +67,17 @@
 #hoc-hom-nay { scroll-margin-top: calc(var(--mobile-header, 72px) + 12px); }
 
 .study-grid { display: grid; grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr) minmax(0, .96fr); gap: 16px; }
-.home .study-grid > .card { position: relative; min-height: 252px; border-radius: 24px; padding: 22px; }
+@media (min-width: 961px) {
+  /* Thẻ chuỗi ngày cao gấp đôi nên chiếm cả hai hàng bên phải; hai thẻ kia xếp chồng bên trái, không còn khoảng trống. */
+  .study-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .home .study-grid > .card { min-height: 0; }
+  .study-grid > .study-habit { grid-column: 2; grid-row: 1 / span 2; }
+  .study-grid > .study-habit .habit-dot { max-width: 38px; }
+  .study-grid > .study-habit .habit-week { gap: 8px; margin-block: 14px 12px; }
+  .study-grid > .study-habit .habit-flame { width: 80px; }
+  .study-grid > .study-habit .habit-goal { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
+}
+.home .study-grid > .card { position: relative; display: flex; flex-direction: column; min-height: 208px; border-radius: 24px; padding: 22px; }
 .study-card-heading { min-height: 32px; padding-inline-end: 48px; }
 .study-card-heading img { position: absolute; top: 13px; right: 14px; width: min(20%, 56px); height: auto; }
 .study-card-heading h3 { font-size: .91rem; font-weight: 750; }
@@ -77,19 +92,48 @@
 .study-next .study-card-heading { color: #d8ebdf; }
 .home .study-step { color: #cee5a8; font-size: .8rem; font-weight: 800; margin-bottom: 5px; }
 .home .study-title { font-weight: 800; font-size: clamp(1.25rem, 2vw, 1.55rem); line-height: 1.25; color: inherit; letter-spacing: -.025em; text-wrap: balance; padding-inline-end: 18px; }
-.study-progress { display: flex; align-items: center; gap: 10px; margin-block: 14px; color: #d8ebdf; font-size: .775rem; white-space: nowrap; }
-.study-progress progress { width: min(70%, 210px); appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: #fff3; }
-.study-progress progress::-webkit-progress-bar { background: transparent; }
-.study-progress progress::-webkit-progress-value { background: #d9edb5; }
-.study-progress progress::-moz-progress-bar { background: #d9edb5; }
-.study-next .btn { --btn-face: #d9edb5; --btn-hover: #e9f5d1; --btn-edge: #a1b579; --btn-ink: #173f37; margin-top: 4px; }
+.study-progress { display: flex; align-items: center; gap: 10px; margin-block: 14px 18px; color: #d8ebdf; font-size: .775rem; white-space: nowrap; }
+.study-progress progress { --bar-track: #ffffff2e; --bar-from: #c8e58f; --bar-to: #f1fbd8; width: min(70%, 210px); height: 8px; }
+.study-next .btn { --btn-face: #d9edb5; --btn-hover: #e9f5d1; --btn-edge: #a1b579; --btn-ink: #173f37; margin-top: auto; align-self: flex-start; }
 
 .home .study-word { background: radial-gradient(ellipse at 94% 0, var(--word-back), transparent 100%), var(--surface); }
 .home .daily-term { color: var(--fg); font-size: clamp(1.55rem, 2.6vw, 2.05rem); line-height: 1.12; font-weight: 800; letter-spacing: -.04em; margin-top: 10px; overflow-wrap: anywhere; }
 .study-grid .daily-ipa { font-size: .85rem; margin-top: 6px; }
 .daily-ipa span { margin-inline-start: 4px; padding: 2px 7px; border-radius: 99px; background: var(--surface); color: var(--muted); font-size: .72rem; font-weight: 800; white-space: nowrap; }
-.daily-meaning { margin-top: 14px; padding-block-start: 12px; border-top: 1px solid var(--border); }
-.daily-meaning p { margin-block: 4px 10px; font-size: .85rem; }
+.daily-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 20px; flex: 1; }
+.daily-main { display: flex; flex-direction: column; min-width: 0; }
+.study-word .daily-foot { margin-top: auto; padding-top: 18px; }
+/* Ô nghĩa: không khung hộp, chỉ một đường kẻ dọc ngăn với từ; trạng thái đóng và mở chồng lên nhau nên chiều cao không đổi. */
+.daily-meaning {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 132px;
+  min-width: 0;
+  padding: 4px 4px 4px 28px;
+  border: 0;
+  border-inline-start: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.daily-meaning:focus-visible { outline: 2px solid var(--primary); outline-offset: 6px; border-radius: 8px; }
+.daily-meaning-label { color: var(--muted); font-size: .82rem; font-weight: 600; }
+.daily-meaning-body, .daily-meaning-cta { grid-area: 1 / 1; align-self: center; transition: opacity .25s ease, transform .25s ease; }
+.daily-meaning-body { display: grid; gap: 8px; }
+.daily-meaning-body b { font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.15; }
+.daily-meaning-body > span:not(.daily-meaning-label) { color: var(--muted); font-size: .92rem; line-height: 1.5; }
+.daily-meaning-cta { justify-self: start; display: grid; gap: 8px; }
+.daily-meaning-cta strong { color: var(--primary); font-weight: 800; font-size: 1.05rem; }
+.daily-meaning-cta::after { content: ""; position: absolute; inset: 0; }
+.daily-meaning:hover .daily-meaning-cta strong { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.daily-meaning[aria-expanded="false"] .daily-meaning-body { opacity: 0; transform: translateY(6px); visibility: hidden; }
+.daily-meaning[aria-expanded="true"] .daily-meaning-cta { opacity: 0; transform: translateY(-6px); visibility: hidden; }
+.home .study-grid > .study-word { min-height: 236px; }
+.study-word .daily-layout { margin-top: 10px; }
 
 
 .quick-practice { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -11,7 +11,7 @@ class User extends Authenticatable
         'role' => UserRole::Learner->value,
     ];
 
-    protected $fillable = ['name', 'email', 'password', 'avatar'];
+    protected $fillable = ['name', 'email', 'password', 'avatar', 'language'];
 
     protected $hidden = ['password', 'remember_token'];
 

@@ -3,10 +3,10 @@ import { coursePath } from "@/lib/languages";
 import type { Word } from "@/lib/types";
 import SayButton from "./SayButton";
 
-export default function VocabTable({ words, locale }: { words: Word[]; locale: string }) {
+export default function VocabTable({ words, locale, bare }: { words: Word[]; locale: string; bare?: boolean }) {
   return (
-    <div className="card table">
-      {locale === "en-US" && <Link className="btn ghost" href={coursePath("en", "/ipa")}>Luyện IPA →</Link>}
+    <div className={bare ? "table vocab-bare" : "card table"}>
+      {!bare && locale === "en-US" && <Link className="btn ghost" href={coursePath("en", "/ipa")}>Luyện IPA →</Link>}
       <table>
         <tbody>
           {words.map((w) => (

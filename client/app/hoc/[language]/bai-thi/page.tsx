@@ -42,9 +42,9 @@ export default async function Exams({ params }: { params: Promise<{ language: st
       <div className="grid exam-catalog-grid">
         {levels.map((l) => (
           <Link className="card exam-catalog-card" href={coursePath(language.code, `/bai-thi/${l.id}`)} key={l.id}>
-            <span aria-hidden="true"><ExamBadge level={l.id} size={61} /></span>
+            <span aria-hidden="true"><ExamBadge level={l.id} size={92} /></span>
             <div><h3>Thi {levelLabel(l.id)}</h3><p>{l.examCount} câu · 15 phút</p><BestScore level={l.id} /></div>
-            <ArrowRightIcon size={18} aria-hidden="true" />
+            <span className="exam-catalog-go" aria-hidden="true"><ArrowRightIcon size={16} /></span>
           </Link>
         ))}
       </div>

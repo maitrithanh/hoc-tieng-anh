@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { coursePath, type Language } from "@/lib/languages";
 import { CourseLinkLoading } from "./AtlasCatalog";
+import { LearningAction, LearningBadge } from "./LearningState";
 import Mascot from "./Mascot";
 
 export function AtlasHero() {
@@ -62,9 +63,10 @@ export function LanguageCard({ language, index }: { language: Language; index: n
           <p className="language-native" lang={language.locale}>{language.nativeName}</p>
           <p className="atlas-card-description" id={`atlas-description-${language.code}`}>{language.description}</p>
           <span className="atlas-card-action">
-            Vào học <span aria-hidden="true">↗</span>
+            <LearningAction code={language.code} />
           </span>
         </div>
+        <LearningBadge code={language.code} />
         <CourseLinkLoading />
       </Link>
     </li>

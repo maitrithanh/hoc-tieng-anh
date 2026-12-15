@@ -27,5 +27,6 @@ Route::get('avatars/{file}', ShowAvatarController::class)
 
 Route::middleware(['auth:web', 'cache.headers:no_store;private'])->group(function (): void {
     Route::get('auth/me', [AuthController::class, 'me']);
+    Route::get('progress/{language}', [App\Http\Controllers\ProgressController::class, 'show']);
     Route::get('admin/users', ListUsersController::class)->can('viewAny', User::class);
 });

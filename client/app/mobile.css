@@ -21,7 +21,8 @@
   .wrap { width: 100%; max-width: none; padding-left: var(--screen-left); padding-right: var(--screen-right); }
   .field-control { font-size: 1rem; }
 
-  body .language-landing { padding-block: var(--screen-top) calc(32px + var(--screen-bottom)); }
+  body .language-landing { padding-block: var(--screen-top) 0; }
+  .landing-footer { padding-bottom: calc(24px + var(--screen-bottom)); }
   .language-landing .atlas-wrap {
     width: auto;
     margin-left: max(clamp(19px, 5vw, 74px), var(--screen-left));
@@ -46,9 +47,10 @@
     gap: 2px;
     height: calc(var(--mobile-tabs) + var(--screen-bottom));
     padding: 4px var(--screen-right) calc(4px + var(--screen-bottom)) var(--screen-left);
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-    box-shadow: 0 -6px 20px -15px var(--shade);
+    border-top: 0;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(36px) saturate(1.8);
   }
   .mobile-tabbar a {
     display: grid;

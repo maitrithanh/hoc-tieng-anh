@@ -1,22 +1,14 @@
 "use client";
 
-import { MoonIcon, SunIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { coursePath } from "@/lib/languages";
 import Brand from "./Brand";
 import { useCourse } from "./CourseContext";
 import ProfileMenu from "./ProfileMenu";
+import StreakBadge from "./StreakBadge";
 import DesktopNavigation from "./course-navigation/DesktopNavigation";
 import MobileNavigation, { getMobileBack, MobileBackLink } from "./course-navigation/MobileNavigation";
-
-function toggleTheme() {
-  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = theme;
-  try {
-    localStorage.setItem("lentrinh-theme", theme);
-  } catch {}
-}
 
 export default function Nav() {
   const { code } = useCourse();
@@ -32,15 +24,12 @@ export default function Nav() {
     <>
       <header className="nav" data-mobile-practice={back ? true : undefined}>
         <div className="wrap">
-          <Brand />
+          <Brand href={home} />
           {back && <MobileBackLink href={`${home}${back.path}`} label={back.label} />}
           <DesktopNavigation home={home} path={path} />
           <div className="nav-actions">
+            <StreakBadge />
             <ProfileMenu />
-            <button className="btn ghost icon-button theme-btn" type="button" aria-label="Đổi giao diện sáng/tối" onClick={toggleTheme}>
-              <MoonIcon className="theme-moon" aria-hidden="true" />
-              <SunIcon className="theme-sun" aria-hidden="true" />
-            </button>
           </div>
         </div>
       </header>

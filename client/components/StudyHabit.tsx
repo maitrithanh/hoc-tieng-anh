@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useCourse } from "@/components/CourseContext";
 import { coursePath } from "@/lib/languages";
 import { studyWeek } from "@/lib/study-plan";
-import { useProgress, useToday } from "@/lib/store";
+import { HabitSkeleton } from "@/components/CourseSkeleton";
+import { useHydrated, useProgress, useToday } from "@/lib/store";
 import { longestStreak, streak } from "@/lib/text";
 import "@/app/study-habit.css";
 import WeeklyGoalSetup from "./WeeklyGoalSetup";
@@ -20,6 +21,9 @@ export default function StudyHabit({ compact = false, allowGoalPrompt = true }: 
   const studied = week.filter((day) => day.studied).length;
   const reached = weeklyGoal !== null && studied >= weeklyGoal;
   const Heading = compact ? "h3" : "h2";
+  const ready = useHydrated();
+
+  if (!ready) return <HabitSkeleton compact={compact} />;
 
   return (
     <article className={`card study-habit${compact ? " study-habit-compact" : ""}`}>
@@ -43,7 +47,7 @@ export default function StudyHabit({ compact = false, allowGoalPrompt = true }: 
           {week.map((day) => (
             <li key={day.key} data-studied={day.studied} aria-current={day.key === today ? "date" : undefined}>
               <span aria-hidden="true">{day.label}</span>
-              <span className="habit-dot" aria-hidden="true">{day.studied ? "✓" : "·"}</span>
+              <span className="habit-dot" aria-hidden="true">{day.studied && <Image src="/icons/streak.webp" alt="" width={24} height={24} unoptimized />}</span>
               <span className="sr-only">{day.label} {day.key}{day.key === today ? ", hôm nay" : ""}, {day.studied ? "đã học" : "chưa học"}</span>
             </li>
           ))}

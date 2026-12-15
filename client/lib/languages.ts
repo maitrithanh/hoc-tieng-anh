@@ -19,6 +19,27 @@ export const LANGUAGES = [
 export type Language = (typeof LANGUAGES)[number];
 export type LanguageCode = Language["code"];
 
+export const CHOOSE_LANGUAGE_PATH = "/ngon-ngu";
+export const LANGUAGE_STORAGE_KEY = "lentrinh-language";
+export const LEARNING_STORAGE_KEY = "lentrinh-learning";
+
+/** Các ngôn ngữ người dùng đã vào học, lưu trong trình duyệt (chỉ gọi ở client). */
+export function readLearning(): string[] {
+  try {
+    const codes = JSON.parse(localStorage.getItem(LEARNING_STORAGE_KEY) ?? "[]");
+    return Array.isArray(codes) ? codes.filter((code): code is string => typeof code === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function rememberLearning(code: string) {
+  try {
+    const codes = readLearning();
+    if (!codes.includes(code)) localStorage.setItem(LEARNING_STORAGE_KEY, JSON.stringify([...codes, code]));
+  } catch {}
+}
+
 export const findLanguage = (code: string) => LANGUAGES.find((language) => language.code === code);
 export const coursePath = (code: LanguageCode, path = "") => `/hoc/${code}${path}`;
 export const levelLabel = (id: string) => id === "nhap-mon" ? "Nhập môn" : id.toUpperCase();

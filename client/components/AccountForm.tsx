@@ -45,39 +45,12 @@ export default function AccountForm({ mode, email, onEmailChange, busy, onBusyCh
   return (
     <form className="account-form" onSubmit={submit} aria-busy={busy}>
       {registering && (
-        <label className="account-field">
-          Tên hiển thị
-          <span className="account-control"><UserRoundIcon aria-hidden="true" /><Input name="name" autoComplete="name" required maxLength={100} /></span>
-        </label>
-      )}
-      <label className="account-field">
-        Email
-        <span className="account-control"><MailIcon aria-hidden="true" /><Input name="email" type="email" autoComplete="username" required maxLength={254} value={email} onChange={(event) => onEmailChange(event.target.value)} /></span>
-      </label>
-      <div className="account-field">
-        <label htmlFor={`${id}-password`}>Mật khẩu</label>
-        <div className="account-control account-password">
-          <LockKeyholeIcon aria-hidden="true" />
-          <Input id={`${id}-password`} name="password" type={visible ? "text" : "password"} autoComplete={registering ? "new-password" : "current-password"} required minLength={registering ? 8 : undefined} maxLength={128} aria-describedby={registering ? `${id}-password-help` : undefined} />
-          <button className="account-password-toggle" type="button" aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onClick={() => setVisible(!visible)}>
-            {visible ? <EyeOffIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}
-          </button>
-        </div>
-        {registering && <span className="account-field-help" id={`${id}-password-help`}>Ít nhất 8 ký tự.</span>}
-      </div>
-      {registering && (
-        <label className="account-field">
-          Nhập lại mật khẩu
-          <span className="account-control"><LockKeyholeIcon aria-hidden="true" /><Input name="password_confirmation" type={visible ? "text" : "password"} autoComplete="new-password" required minLength={8} maxLength={128} /></span>
-        </label>
-      )}
-      {registering && (
         <div className="account-photo-picker">
           {preview ? (
-            <Image className="account-photo-preview" src={preview} width={54} height={54} alt="Ảnh đã chọn" unoptimized />
+            <Image className="account-photo-preview" src={preview} width={72} height={72} alt="Ảnh đã chọn" unoptimized />
           ) : <AccountAvatar />}
           <div className="account-photo-controls">
-            <p>Ảnh đại diện <small>· Tùy chọn</small></p>
+            <p>Ảnh đại diện</p>
             <div className="account-photo-buttons">
               <input
                 id={`${id}-avatar`}
@@ -86,7 +59,7 @@ export default function AccountForm({ mode, email, onEmailChange, busy, onBusyCh
                 type="file"
                 name="avatar"
                 accept="image/jpeg,image/png,image/webp"
-                aria-describedby={preview ? `${id}-avatar-help` : undefined}
+                aria-describedby={`${id}-avatar-help`}
                 disabled={busy}
                 onChange={(event) => {
                   const file = event.currentTarget.files?.[0];
@@ -99,9 +72,36 @@ export default function AccountForm({ mode, email, onEmailChange, busy, onBusyCh
                 setPreview("");
               }}>Bỏ ảnh</button>}
             </div>
-            {preview && <small id={`${id}-avatar-help`}>JPG, PNG hoặc WebP · tối đa 2 MB</small>}
+            <small id={`${id}-avatar-help`}>JPG, PNG hoặc WebP · tối đa 2 MB</small>
           </div>
         </div>
+      )}
+      {registering && (
+        <label className="account-field">
+          Tên hiển thị
+          <span className="account-control"><UserRoundIcon aria-hidden="true" /><Input name="name" placeholder="Ví dụ: Nguyễn Văn An" autoComplete="name" required maxLength={100} /></span>
+        </label>
+      )}
+      <label className="account-field">
+        Email
+        <span className="account-control"><MailIcon aria-hidden="true" /><Input name="email" type="email" placeholder="ban@example.com" autoComplete="username" required maxLength={254} value={email} onChange={(event) => onEmailChange(event.target.value)} /></span>
+      </label>
+      <div className="account-field">
+        <label htmlFor={`${id}-password`}>Mật khẩu</label>
+        <div className="account-control account-password">
+          <LockKeyholeIcon aria-hidden="true" />
+          <Input id={`${id}-password`} name="password" type={visible ? "text" : "password"} placeholder={registering ? "Tối thiểu 8 ký tự" : "Nhập mật khẩu"} autoComplete={registering ? "new-password" : "current-password"} required minLength={registering ? 8 : undefined} maxLength={128} aria-describedby={registering ? `${id}-password-help` : undefined} />
+          <button className="account-password-toggle" type="button" aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onClick={() => setVisible(!visible)}>
+            {visible ? <EyeOffIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}
+          </button>
+        </div>
+        {registering && <span className="account-field-help" id={`${id}-password-help`}>Ít nhất 8 ký tự.</span>}
+      </div>
+      {registering && (
+        <label className="account-field">
+          Nhập lại mật khẩu
+          <span className="account-control"><LockKeyholeIcon aria-hidden="true" /><Input name="password_confirmation" type={visible ? "text" : "password"} placeholder="Nhập lại mật khẩu" autoComplete="new-password" required minLength={8} maxLength={128} /></span>
+        </label>
       )}
       {error && <p className="account-form-error" role="alert"><CircleAlertIcon aria-hidden="true" />{error}</p>}
       <button type="submit" className="btn account-submit" disabled={busy}>{busy ? "Đang xử lý…" : registering ? "Đăng ký" : "Đăng nhập"}<ArrowRightIcon aria-hidden="true" /></button>

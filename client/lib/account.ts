@@ -1,4 +1,4 @@
-export type Account = { id: number; name: string; email: string; avatar_url: string };
+export type Account = { id: number; name: string; email: string; avatar_url: string; language: string | null };
 
 export type AccountMode = "login" | "register";
 
@@ -84,3 +84,5 @@ export async function logoutAccount() {
   if (!response.ok && response.status !== 401) await readData(response);
   window.dispatchEvent(new Event(ACCOUNT_SESSION_CHANGED));
 }
+
+export const saveLanguage = (language: string) => apiPost<Account>("/api/auth/language", { language });

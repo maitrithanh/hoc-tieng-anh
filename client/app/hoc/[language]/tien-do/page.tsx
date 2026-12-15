@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getCourseOutline, requireLanguage } from "@/lib/course-page";
-import Mascot from "@/components/Mascot";
 import ProgressView from "@/components/ProgressView";
 import { levelSummaries } from "@/lib/course-content";
 
@@ -12,10 +11,7 @@ export default async function ProgressPage({ params }: { params: Promise<{ langu
 
   return (
     <div className="wrap">
-      <section className="page-heading">
-        <h1>Tiến độ của bạn</h1>
-        <Mascot pose="celebrating" />
-      </section>
+      <h1 className="page-title">Tiến độ của bạn</h1>
       <ProgressView levels={levelSummaries(levels)} />
     </div>
   );

@@ -5,6 +5,7 @@ import { useCourse } from "@/components/CourseContext";
 import type { LanguageCode } from "./languages";
 import { currentProgressKey, loadProgress, progressStorageKey, saveProgress } from "./profiles";
 import { dayKey } from "./text";
+import { fetchServerProgress, mergeProgress, pushServerProgress } from "./progress-sync";
 
 export type Progress = {
   done: Record<string, boolean>;
@@ -55,6 +56,29 @@ export function update(change: (p: Progress) => Partial<Progress>, language: Lan
     // chế độ riêng tư: chỉ mất tiến độ
   }
   listeners.forEach((l) => l());
+  queuePush(language);
+}
+
+// Đã đăng nhập thì đẩy tiến độ lên máy chủ (gom các thay đổi liên tiếp). ponytail: lỗi mạng thì bỏ qua, lần đồng bộ sau sẽ gộp lại.
+let signedIn = false;
+const timers = new Map<LanguageCode, number>();
+function queuePush(language: LanguageCode) {
+  if (!signedIn) return;
+  window.clearTimeout(timers.get(language));
+  timers.set(language, window.setTimeout(() => pushServerProgress(language, readProgress(language)).catch(() => {}), 1200));
+}
+
+/** Gọi khi đã biết trạng thái đăng nhập: kéo tiến độ từ máy chủ, gộp với bản trong máy rồi đẩy bản gộp lên. */
+export async function syncProgress(language: LanguageCode, isSignedIn: boolean) {
+  signedIn = isSignedIn;
+  if (!isSignedIn) return;
+  const remote = await fetchServerProgress(language);
+  const key = currentProgressKey();
+  const merged = mergeProgress(readProgress(language), remote ?? {});
+  cache.set(language, { key, progress: merged });
+  try { saveProgress(key, merged, language); } catch {}
+  listeners.forEach((l) => l());
+  await pushServerProgress(language, merged);
 }
 
 export function studied(language: LanguageCode = "en") {

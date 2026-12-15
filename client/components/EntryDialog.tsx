@@ -33,6 +33,7 @@ export default function EntryDialog({ dialog, variant, title, description, art, 
 
   return (
     <dialog ref={dialog} className={`entry-dialog ${variant}-dialog`} aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} onCancel={(event) => {
+      if (event.target !== event.currentTarget) return; // `cancel` của <input type="file"> cũng nổi bọt lên đây
       event.preventDefault();
       dismiss();
     }}>

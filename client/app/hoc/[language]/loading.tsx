@@ -1,5 +1,5 @@
-import PaperLoading from "@/components/PaperLoading";
+import { PageSkeleton } from "@/components/CourseSkeleton";
 
 export default function Loading() {
-  return <PaperLoading />;
+  return <PageSkeleton />;
 }

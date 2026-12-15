@@ -16,6 +16,7 @@ final class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'language' => $this->language,
             'role' => $this->role->value,
             'avatar_url' => AvatarService::url($this->avatar, $this->id),
         ];

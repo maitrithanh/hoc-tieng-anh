@@ -18,7 +18,7 @@ body:has(.goal-dialog[open]) { overflow: hidden; }
   overscroll-behavior: contain;
 }
 
-.goal-dialog::backdrop { background: #1628249c; backdrop-filter: blur(6px); }
+.goal-dialog::backdrop { background: #16282478; backdrop-filter: blur(10px) saturate(1.4); }
 .goal-dialog[open] { animation: goal-arrive .25s ease-out; }
 
 .goal-layout {

@@ -1,8 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import { achievementSummary } from "@/lib/achievements";
-import { useProgressActions, useProgress } from "@/lib/store";
+import { BadgesSkeleton, StatsSkeleton } from "@/components/CourseSkeleton";
+import { useHydrated, useProgressActions, useProgress } from "@/lib/store";
+import ConfirmDialog from "./ConfirmDialog";
 import LevelCards from "./LevelCards";
 import StudyHabit from "./StudyHabit";
 
@@ -26,6 +29,8 @@ function BadgeGrid({ badges, bestStreak }: { badges: Badge[]; bestStreak: number
 export default function ProgressView({ levels }: { levels: Parameters<typeof LevelCards>[0]["levels"] }) {
   const { resetProgress } = useProgressActions();
   const p = useProgress();
+  const ready = useHydrated();
+  const [confirming, setConfirming] = useState(false);
   const { completed, passed, bestStreak, generalBadges, streakBadges, badges } = achievementSummary(p);
   const stats: [number, string][] = [
     [completed, "bài hoàn thành"],
@@ -35,10 +40,12 @@ export default function ProgressView({ levels }: { levels: Parameters<typeof Lev
   return (
     <>
       <StudyHabit />
-      <div className="grid stats">
-        {stats.map(([n, label]) => <div className="card" key={label}><b>{n}</b>{label}</div>)}
-      </div>
-      <section className="achievements" aria-labelledby="achievements-title">
+      {ready ? (
+        <div className="grid stats">
+          {stats.map(([n, label]) => <div className="card" key={label}><b>{n}</b>{label}</div>)}
+        </div>
+      ) : <StatsSkeleton />}
+      {ready ? <section className="achievements" aria-labelledby="achievements-title">
         <div className="achievements-heading">
           <h2 id="achievements-title">Huy hiệu thành tích</h2>
           <p className="ipa">Đã đạt {badges.filter((badge) => badge.earned).length}/{badges.length}</p>
@@ -47,16 +54,26 @@ export default function ProgressView({ levels }: { levels: Parameters<typeof Lev
         <BadgeGrid badges={streakBadges} bestStreak={bestStreak} />
         <h3 className="badge-group-heading">Lộ trình và bài luyện</h3>
         <BadgeGrid badges={generalBadges} bestStreak={bestStreak} />
-      </section>
+      </section> : <BadgesSkeleton />}
       <section><h2>Tiến độ từng cấp độ</h2><LevelCards levels={levels} /></section>
-      <button
-        className="btn ghost"
-        onClick={() => {
-          if (confirm("Xoá tiến độ và bài viết của khóa này?")) resetProgress();
-        }}
-      >
+      <button className="btn danger-outline" type="button" aria-haspopup="dialog" onClick={() => setConfirming(true)}>
         Xoá tiến độ khóa này
       </button>
+      <ConfirmDialog open={confirming} title="Xoá tiến độ khóa này?" confirmText="Xoá tiến độ"
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          resetProgress();
+          setConfirming(false);
+        }}>
+        <p>Thao tác này <b>không thể hoàn tác</b>. Bạn sẽ mất:</p>
+        <ul>
+          <li>Các bài đã hoàn thành và điểm bài thi</li>
+          <li>Từ vựng đã đánh dấu thuộc</li>
+          <li>Bài viết đã lưu</li>
+          <li>Chuỗi ngày học và huy hiệu đã đạt</li>
+        </ul>
+        <p>Mục tiêu tuần của bạn được giữ nguyên. Tiến độ của các khóa khác không bị ảnh hưởng.</p>
+      </ConfirmDialog>
     </>
   );
 }

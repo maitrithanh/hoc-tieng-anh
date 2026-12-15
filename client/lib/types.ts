@@ -27,7 +27,7 @@ export type CourseLevel = Omit<Level, "lessons"> & {
   lessons: { id: number; t: string; topic: string; practice: boolean; preview: boolean }[];
 };
 
-export type CourseWord = Word & { level: string };
+export type CourseWord = Word & { level: string; topic?: string };
 
 export type QuizSpec =
   | { kind: "lesson" | "listen" | "read" | "sample"; level: string; lesson: number }

@@ -4,7 +4,7 @@ import MotionProvider from "@/components/MotionProvider";
 import "./globals.css";
 import "./desktop.css";
 import "./courses.css";
-import "./paper-loading.css";
+import "./skeleton.css";
 import "./shadcn.css";
 import "./mobile.css";
 
@@ -26,7 +26,7 @@ document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:dar
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className={font.variable} suppressHydrationWarning>
+    <html lang="vi" className={font.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
