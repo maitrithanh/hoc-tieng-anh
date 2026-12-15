@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Account } from "@/lib/account";
 import { levelLabel } from "@/lib/languages";
 import { useProgressActions } from "@/lib/store";
+import { placementResult } from "@/lib/text";
 import type { QuizAttempt, QuizResult } from "@/lib/types";
 import CourseResource from "./course/CourseResource";
 import { useCourse } from "./CourseContext";
@@ -147,7 +148,10 @@ function ExamRun({ id, levels, count, storageKey }: Props & { storageKey: string
     try {
       const graded = await submitQuiz(code, draft.attempt.id, draft.answers);
       studied();
-      if (!placementExam) {
+      if (placementExam) {
+        const { start } = placementResult(graded.marks, levels);
+        update(() => ({ placed: start, placementPromptDismissed: true }));
+      } else {
         const percent = Math.round(graded.score / graded.marks.length * 100);
         update((p) => ({ tests: { ...p.tests, [id]: Math.max(percent, p.tests[id] ?? 0) } }));
       }

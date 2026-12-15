@@ -34,3 +34,15 @@ test("mục tiêu tuần tính từ thứ Hai qua ranh giới tháng", () => {
   assert.equal(monday.at(-1)?.key, "2026-03-08");
   assert.deepEqual(monday.filter((day) => day.studied).map((day) => day.key), ["2026-03-02"]);
 });
+
+test("kết quả xếp lớp quyết định cấp bắt đầu học", async () => {
+  const { placementResult } = await import("../lib/text.ts");
+  const ids = levels.map(({ id }) => id);
+  const marks = (...scores: number[]) => scores.flatMap((n) => Array.from({ length: 4 }, (_, i) => i < n));
+  assert.equal(placementResult(marks(2, 0, 0, 0, 0, 0), ids).start, "a1");
+  assert.equal(placementResult(marks(4, 3, 1, 0, 0, 0), ids).start, "b1");
+  assert.equal(placementResult(marks(4, 4, 4, 4, 4, 4), ids).start, "c2");
+
+  assert.equal(nextStudyStep(levels, { done: {}, tests: {}, placed: "b1" })?.level.id, "b1");
+  assert.equal(nextStudyStep(levels, { done: { "c1-0": true }, tests: {}, placed: "b1" })?.level.id, "c1");
+});

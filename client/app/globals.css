@@ -386,3 +386,4 @@ body[data-focus-mode]{overflow:hidden}
 .vocab-topic[open]>summary{border-bottom:1px solid var(--border)}
 .vocab-bare{padding:4px 18px 10px}
 @media(max-width:560px){.vocab-topic>summary{grid-template-columns:minmax(0,1fr) auto}.vocab-topic>summary progress{display:none}.vocab-topic-meta{display:none}}
+.confirm-icon[data-tone=primary]{background:color-mix(in srgb,var(--primary) 16%,var(--surface));color:var(--primary)}

@@ -2,7 +2,7 @@ import { getCourseOutline, requireLanguage } from "@/lib/course-page";
 import { coursePath, languageNameInSentence } from "@/lib/languages";
 import Link from "next/link";
 import LevelCards from "@/components/LevelCards";
-import Mascot from "@/components/Mascot";
+import HomeHero from "@/components/HomeHero";
 import PracticeCard from "@/components/PracticeCard";
 import StudyToday from "@/components/StudyToday";
 import { lessonKey, levelSummaries } from "@/lib/course-content";
@@ -26,20 +26,7 @@ export default async function Home({ params }: { params: Promise<{ language: str
 
   return (
     <div className="wrap home">
-      <div className="hero">
-        <div className="hero-copy">
-          <p className="hero-range">{language.theme} · {language.range}</p>
-          <h1>Học {languageNameInSentence(language.name)},<br /><span>vững từng bước.</span></h1>
-          <p className="hero-description">Luyện nghe, nói, đọc và viết qua từng bài học, với giải thích bằng tiếng Việt.</p>
-          <div className="row button-row">
-            <Link className="btn" href="#hoc-hom-nay">Học hôm nay <span aria-hidden="true">↓</span></Link>
-            <Link className="btn ghost" href={href(language.placement ? "/bai-thi/xep-lop" : "/lo-trinh")}>{language.placement ? "Thi xếp lớp" : "Xem lộ trình"}</Link>
-          </div>
-        </div>
-        <div className="hero-visual">
-          <Mascot className="hero-art" pose="journey" eager />
-        </div>
-      </div>
+      <HomeHero levels={levels} eyebrow={`${language.theme} · ${language.range}`} languageName={languageNameInSentence(language.name)} />
       <StudyToday levels={levels} />
       <section aria-labelledby="practice-title">
         <div className="home-section-heading">

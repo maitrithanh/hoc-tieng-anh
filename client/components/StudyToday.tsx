@@ -55,7 +55,7 @@ export default function StudyToday({ levels }: { levels: StudyLevel[] }) {
   const { update } = useProgressActions();
   const hydrated = useHydrated();
   const [leavingForExam, setLeavingForExam] = useState(false);
-  const showPlacement = placement && levels.length > 0 && !progress.placementPromptDismissed &&
+  const showPlacement = placement && levels.length > 0 && !progress.placementPromptDismissed && !progress.placed &&
     progress.days.length === 0 && !Object.values(progress.done).some(Boolean) && !Object.keys(progress.tests).length;
   const today = useToday();
   const { data: word, error: wordError } = useCourseResource<CourseWord | null>(today ? `/api/courses/${code}/daily-word?day=${today}` : null);

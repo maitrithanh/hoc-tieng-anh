@@ -40,6 +40,15 @@ export function placement(scores: number[]) {
   return level;
 }
 
+export const QUESTIONS_PER_LEVEL = 4;
+
+/** Kết quả xếp lớp: điểm từng cấp, cấp đã đạt (-1 nếu chưa đạt A1) và cấp nên bắt đầu học. */
+export function placementResult(marks: boolean[], levels: string[]) {
+  const scores = levels.map((_, i) => marks.slice(i * QUESTIONS_PER_LEVEL, (i + 1) * QUESTIONS_PER_LEVEL).filter(Boolean).length);
+  const reached = placement(scores);
+  return { scores, reached, start: levels[Math.min(reached + 1, levels.length - 1)] };
+}
+
 /** Ngày theo giờ địa phương, dạng YYYY-MM-DD. */
 export const dayKey = (d: Date) => d.toLocaleDateString("sv");
 

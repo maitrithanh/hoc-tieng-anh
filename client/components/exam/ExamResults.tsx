@@ -5,13 +5,11 @@ import * as m from "motion/react-m";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { coursePath, levelLabel } from "@/lib/languages";
-import { placement } from "@/lib/text";
+import { placementResult, QUESTIONS_PER_LEVEL } from "@/lib/text";
 import type { QuizAttempt, QuizResult } from "@/lib/types";
 import { useCourse } from "@/components/CourseContext";
 import ExamBadge from "./ExamBadge";
 import { splitExamPrompt } from "./ExamQuestion";
-
-const QUESTIONS_PER_LEVEL = 4;
 
 export default function ExamResults({ id, levels, attempt, result, answers, onRetry }: {
   id: string;
@@ -28,9 +26,7 @@ export default function ExamResults({ id, levels, attempt, result, answers, onRe
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
   const { score, marks, feedback } = result;
   const placementExam = id === "xep-lop";
-  const scores = levels.map((_, index) => marks.slice(index * QUESTIONS_PER_LEVEL, (index + 1) * QUESTIONS_PER_LEVEL).filter(Boolean).length);
-  const reached = placementExam ? placement(scores) : -1;
-  const suggested = levels[Math.min(reached + 1, levels.length - 1)];
+  const { scores, reached, start: suggested } = placementResult(marks, levels);
   const badge = placementExam ? levels[Math.max(reached, 0)] : id;
   const percent = Math.round(score / marks.length * 100);
   const title = placementExam

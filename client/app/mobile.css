@@ -69,10 +69,6 @@
   .mobile-tabbar a[aria-current],.mobile-tabbar a:active { background: var(--primary-light); color: var(--primary); }
   .mobile-tabbar a:focus-visible { outline-offset: -2px; }
 
-  .home .hero {
-    margin: 0 calc(-1 * var(--screen-right)) 0 calc(-1 * var(--screen-left));
-    border-radius: 0;
-  }
   .lesson-heading,.page-heading {
     margin-top: 0;
     margin-left: calc(-1 * var(--screen-left));

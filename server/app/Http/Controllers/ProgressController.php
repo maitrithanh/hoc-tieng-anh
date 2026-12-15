@@ -34,6 +34,7 @@ final class ProgressController extends ApiController
             'weeklyGoal' => ['nullable', 'integer', 'between:1,7'],
             'goalPromptDismissed' => ['boolean'],
             'placementPromptDismissed' => ['boolean'],
+            'placed' => ['nullable', 'string', 'max:16'],
         ]);
         validator(['language' => $language], ['language' => [Rule::exists('languages', 'code')]])->validate();
 

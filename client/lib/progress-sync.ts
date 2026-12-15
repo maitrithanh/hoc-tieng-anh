@@ -18,6 +18,7 @@ export function mergeProgress(a: Progress, b: Partial<Progress>): Progress {
     weeklyGoal: a.weeklyGoal ?? b.weeklyGoal ?? null,
     goalPromptDismissed: a.goalPromptDismissed || !!b.goalPromptDismissed,
     placementPromptDismissed: a.placementPromptDismissed || !!b.placementPromptDismissed,
+    placed: a.placed ?? b.placed ?? null,
   };
 }
 

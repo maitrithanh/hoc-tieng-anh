@@ -16,9 +16,11 @@ export type Progress = {
   weeklyGoal: number | null;
   goalPromptDismissed: boolean;
   placementPromptDismissed: boolean;
+  /** Cấp độ nên bắt đầu học theo bài thi xếp lớp; null nếu chưa thi. */
+  placed: string | null;
 };
 
-const EMPTY: Progress = { done: {}, tests: {}, known: {}, writing: {}, days: [], weeklyGoal: null, goalPromptDismissed: false, placementPromptDismissed: false };
+const EMPTY: Progress = { done: {}, tests: {}, known: {}, writing: {}, days: [], weeklyGoal: null, goalPromptDismissed: false, placementPromptDismissed: false, placed: null };
 const listeners = new Set<() => void>();
 const cache = new Map<LanguageCode, { key: string; progress: Progress }>();
 

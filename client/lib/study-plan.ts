@@ -3,12 +3,13 @@ import { dayKey } from "./text.ts";
 
 export type StudyLevel = { id: string; lessons: { id: number; key: string; title: string }[] };
 
-export function nextStudyStep(levels: StudyLevel[], { done, tests }: Pick<Progress, "done" | "tests">) {
+export function nextStudyStep(levels: StudyLevel[], { done, tests, placed }: Pick<Progress, "done" | "tests"> & Partial<Pick<Progress, "placed">>) {
+  const floor = Math.max(levels.findIndex((level) => level.id === placed), 0);
   const index = levels.reduce((current, level, i) => {
     if (tests[level.id] >= 70) return Math.max(current, i + 1);
     if (level.lessons.some((lesson) => done[lesson.key])) return Math.max(current, i);
     return current;
-  }, 0);
+  }, floor);
   const level = levels[index];
   if (!level) return null;
 
