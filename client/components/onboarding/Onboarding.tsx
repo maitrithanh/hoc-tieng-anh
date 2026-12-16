@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCourse } from "@/components/CourseContext";
 import ExamBadge, { hasLevelBadge } from "@/components/exam/ExamBadge";
+import Lottie from "@/components/Lottie";
 import FlowStages from "@/components/flow/FlowStages";
 import Mascot from "@/components/Mascot";
 import PaperIcon from "@/components/PaperIcon";
@@ -45,22 +46,22 @@ function Choices<T extends string | number>({ label, items, value, onPick }: { l
   return (
     <div className="onb-choices" role={multi ? "group" : "radiogroup"} aria-label={label}>
       {items.map((item) => (
-        <m.button key={item.value} type="button" role={multi ? "checkbox" : "radio"} aria-checked={checked(item.value)} className="onb-choice"
-          whileHover={{ y: -3 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.16 }} onClick={() => onPick(item.value)}>
+        <button key={item.value} type="button" role={multi ? "checkbox" : "radio"} aria-checked={checked(item.value)} className="onb-choice" onClick={() => onPick(item.value)}>
           <StudyIcon name={item.icon} size={56} />
           <span><strong>{item.title}</strong><small>{item.hint}</small></span>
-        </m.button>
+        </button>
       ))}
     </div>
   );
 }
 
-/** Huy hiệu cấp độ lơ lửng trên nền phát sáng; cấp không có huy hiệu thì dùng mascot. */
+/** Huy hiệu cấp độ; cấp không có huy hiệu thì dùng mascot. */
 function LevelHero({ id, pose }: { id: string; pose: "journey" | "celebrating" }) {
   return (
-    <m.div className="onb-mascot onb-hero" animate={{ y: [0, -8, 0] }} transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}>
+    <div className="onb-mascot onb-hero">
       {hasLevelBadge(id) ? <ExamBadge level={id} size={256} /> : <Mascot pose={pose} />}
-    </m.div>
+      <Lottie src="/lottie/sparkle.json" loop className="onb-fx-sparkle" />
+    </div>
   );
 }
 
@@ -73,6 +74,7 @@ function PlanHero({ id }: { id: string }) {
           <Image src="/art/onboarding-swallow.webp" width={512} height={512} alt="" unoptimized />
         </div>
       ) : <Image src="/art/onboarding-plan.webp" width={512} height={512} alt="" unoptimized />}
+      <Lottie src="/lottie/sparkle.json" loop className="onb-fx-sparkle" />
     </div>
   );
 }
@@ -192,6 +194,7 @@ export default function Onboarding({ levels }: { levels: Level[] }) {
           {screen === 1 && <button type="button" className="btn onb-primary" disabled={!answers.goals?.length} onClick={() => setScreen(2)}>Tiếp tục <PaperIcon name="arrow-right" /></button>}
         </div>
       </div>
+    {screen === 4 && <Lottie src="/lottie/confetti.json" className="onb-fx-confetti" />}
     </section>
   );
 }
