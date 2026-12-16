@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import SayButton from "@/components/SayButton";
 import VocabTable from "@/components/VocabTable";
 import { lessonKey, parseWord } from "@/lib/course-content";
+import type { StepKey } from "@/lib/lesson-flow";
 import type { LessonContent } from "@/lib/types";
 
 // Mỗi tab chỉ tải mã của nó khi được mở.
@@ -17,7 +18,7 @@ const Speak = dynamic(() => import("@/components/lesson/Speak"), { loading });
 const Write = dynamic(() => import("@/components/lesson/Write"), { loading });
 const Quiz = dynamic(() => import("@/components/Quiz"), { loading });
 
-export type LessonTab = "grammar" | "vocab" | "listen" | "speak" | "read" | "write" | "test";
+export type LessonTab = Exclude<StepKey, "result">;
 
 function Panel({ tab, content: lesson, id, locale, level, number }: { tab: LessonTab; content: LessonContent; id: string; locale: string; level: string; number: number }) {
   const { g } = lesson;
@@ -61,7 +62,7 @@ function Panel({ tab, content: lesson, id, locale, level, number }: { tab: Lesso
           <div className="card">
             <h3>Bài đọc</h3>
             <p lang={locale}>{lesson.r}</p>
-            <div className="row"><SayButton text={lesson.r} label="🔊 Nghe bài" rate={0.9} /></div>
+            <div className="row"><SayButton text={lesson.r} label="Nghe bài" icon="volume" rate={0.9} /></div>
           </div>
           <Quiz spec={{ kind: "read", level, lesson: number }} celebrateAt={1} />
         </div>

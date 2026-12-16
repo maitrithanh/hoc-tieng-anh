@@ -1,8 +1,7 @@
 "use client";
 
-import { XIcon } from "lucide-react";
+import PaperIcon from "@/components/PaperIcon";
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
-import "@/app/entry-dialog.css";
 
 type Props = {
   dialog: RefObject<HTMLDialogElement | null>;
@@ -45,7 +44,7 @@ export default function EntryDialog({ dialog, variant, title, description, art, 
           {children}
         </div>
         <button className="btn ghost icon-button entry-close" type="button" aria-label="Đóng" onClick={dismiss}>
-          <XIcon aria-hidden="true" />
+          <PaperIcon name="close" />
         </button>
       </div>
     </dialog>

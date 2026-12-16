@@ -56,7 +56,7 @@
     display: grid;
     justify-items: center;
     align-content: center;
-    gap: 3px;
+    gap: 2px;
     min-height: var(--control-size);
     padding-inline: 2px;
     border-radius: var(--control-radius);
@@ -80,7 +80,7 @@
   .tabs.lesson-tabs {
     position: sticky;
     z-index: 6;
-    top: var(--mobile-header);
+    top: calc(var(--mobile-header) * var(--nav-shown, 1));
     margin-left: calc(-1 * var(--screen-left));
     margin-right: calc(-1 * var(--screen-right));
     padding: 7px var(--screen-right) 7px var(--screen-left);
@@ -114,7 +114,6 @@
     overscroll-behavior: contain;
   }
   .profile-dialog { scroll-padding-block: calc(72px + var(--screen-top)) calc(12px + var(--screen-bottom)); }
-  .profile-dialog[open] { animation-name: profile-screen-enter; }
   .profile-heading { position: sticky; top: 0; z-index: 1; padding: calc(12px + var(--screen-top)) var(--screen-right) 12px var(--screen-left); }
   .profile-body { padding: 16px var(--screen-right) calc(20px + var(--screen-bottom)) var(--screen-left); }
   .profile-body .button-row { width: 100%; }
@@ -124,4 +123,3 @@
   .course-shell:has(> .mobile-tabbar) .achievement-notice { inset-block-end: calc(var(--mobile-tabs) + var(--screen-bottom)); padding-bottom: 16px; }
 }
 
-@keyframes profile-screen-enter { from { opacity: .55; } }

@@ -13,7 +13,7 @@ export function requireLanguage(code: string) {
 export const getCourseOutline = cache(async (code: LanguageCode): Promise<CourseLevel[]> => {
   const origin = (process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
   const response = await fetch(`${origin}/api/courses/${code}/outline`, {
-    cache: "no-store",
+    next: { revalidate: 300 },
     headers: { Accept: "application/json" },
   });
   if (response.status === 404) notFound();

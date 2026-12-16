@@ -10,3 +10,11 @@ next-env.d.ts
 /server/auth.json
 /server/public/storage
 /server/database/*.sqlite*
+
+# >>> qa-test-agent >>>
+.qa-agent/
+playwright-report/
+test-results/
+blob-report/
+.env.local
+# <<< qa-test-agent <<<

@@ -1,29 +1,35 @@
 "use client";
 
-import { PlayIcon, TurtleIcon, Volume2Icon } from "lucide-react";
 import { useCourse } from "@/components/CourseContext";
+import PaperIcon from "@/components/PaperIcon";
 
-export function speak(text: string, rate = 0.95, locale = "en-US") {
-  if (!("speechSynthesis" in window)) return alert("Trình duyệt này không hỗ trợ đọc văn bản.");
+/** Đọc to `text`. `onEnd` chạy khi đọc xong hoặc bị ngắt (để giao diện bỏ trạng thái "đang phát"). Trả về false nếu trình duyệt không hỗ trợ. */
+export function speak(text: string, rate = 0.95, locale = "en-US", onEnd?: () => void) {
+  if (!("speechSynthesis" in window)) {
+    alert("Trình duyệt này không hỗ trợ đọc văn bản.");
+    return false;
+  }
   const u = new SpeechSynthesisUtterance(text);
   u.lang = locale;
   u.rate = rate;
+  if (onEnd) u.onend = u.onerror = onEnd;
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
+  return true;
 }
 
-const ICONS = { "🔊": Volume2Icon, "▶": PlayIcon, "🐢": TurtleIcon } as const;
-
-/** Nhãn bắt đầu bằng emoji được đổi sang icon vector; nhãn "🔊" trơn là nút chỉ có icon. */
-export default function SayButton({ text, label = "🔊", rate, voiceLocale }: { text: string; label?: string; rate?: number; voiceLocale?: string }) {
+export default function SayButton({ text, label, icon = label ? undefined : "volume", rate, voiceLocale }: {
+  text: string;
+  label?: string;
+  icon?: "volume" | "play" | "turtle";
+  rate?: number;
+  voiceLocale?: string;
+}) {
   const { locale } = useCourse();
-  const glyph = (Object.keys(ICONS) as (keyof typeof ICONS)[]).find((key) => label.startsWith(key));
-  const Icon = glyph && ICONS[glyph];
-  const caption = glyph ? label.slice(glyph.length).trim() : label;
   return (
-    <button type="button" className={`btn ghost${caption ? "" : " icon-button say-icon"}`} onClick={() => speak(text, rate, voiceLocale ?? locale)} aria-label={`${caption || "Nghe"} ${text}`}>
-      {Icon && <Icon aria-hidden="true" />}
-      {caption}
+    <button type="button" className={`btn ghost${label ? "" : " icon-button say-icon"}`} onClick={() => speak(text, rate, voiceLocale ?? locale)} aria-label={`${label || "Nghe"} ${text}`}>
+      {icon && <PaperIcon name={icon} />}
+      {label}
     </button>
   );
 }

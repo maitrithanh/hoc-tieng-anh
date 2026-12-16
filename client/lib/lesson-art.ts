@@ -21,3 +21,9 @@ export function getLessonArt(language: LanguageCode, levelId: string, lessonId: 
   const scene = illustrations[language][levelId]?.[lessonId];
   return scene ? `/lessons/${scene}.webp` : undefined;
 }
+
+export function getLessonThumbnail(language: string, levelId: string, lessonId: number) {
+  if (language !== "en" || !/^[abc][12]$/.test(levelId) || !Number.isInteger(lessonId) || lessonId < 1 || lessonId > 20) return undefined;
+
+  return `/lessons/thumbnails/en/${levelId}-${lessonId - 1}.webp`;
+}

@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { createStore, useStore } from "zustand";
 import { useCourse } from "@/components/CourseContext";
 import type { LanguageCode } from "./languages";
 import { currentProgressKey, loadProgress, progressStorageKey, saveProgress } from "./profiles";
+import type { Survey } from "./onboarding";
 import { dayKey } from "./text";
 import { fetchServerProgress, mergeProgress, pushServerProgress } from "./progress-sync";
 
@@ -18,46 +20,58 @@ export type Progress = {
   placementPromptDismissed: boolean;
   /** Cấp độ nên bắt đầu học theo bài thi xếp lớp; null nếu chưa thi. */
   placed: string | null;
+  /** Đã qua trang khảo sát đầu vào (hoặc bỏ qua) của khóa này. */
+  onboarded: boolean;
+  /** Câu trả lời khảo sát gần nhất; null nếu chưa khảo sát. */
+  survey: Survey | null;
 };
 
-const EMPTY: Progress = { done: {}, tests: {}, known: {}, writing: {}, days: [], weeklyGoal: null, goalPromptDismissed: false, placementPromptDismissed: false, placed: null };
-const listeners = new Set<() => void>();
-const cache = new Map<LanguageCode, { key: string; progress: Progress }>();
+const EMPTY: Progress = { done: {}, tests: {}, known: {}, writing: {}, days: [], weeklyGoal: null, goalPromptDismissed: false, placementPromptDismissed: false, placed: null, onboarded: false, survey: null };
 
+/** Mỗi ngôn ngữ một ngăn, gắn với khóa hồ sơ đã nạp. Nguồn sự thật là localStorage; store giữ bản đã nạp để component đăng ký theo từng phần. */
+type Slot = { key: string; progress: Progress };
+const store = createStore<Partial<Record<LanguageCode, Slot>>>(() => ({}));
+
+const setSlot = (language: LanguageCode, key: string, progress: Progress) => store.setState({ [language]: { key, progress } });
+
+/** Đọc tiến độ; chưa nạp (hoặc đã đổi hồ sơ) thì nạp từ localStorage. Chỉ gọi trong effect/sự kiện, không gọi khi render. */
 export function readProgress(language: LanguageCode = "en") {
   const key = currentProgressKey();
-  const saved = cache.get(language);
-  if (saved?.key === key) return saved.progress;
+  const slot = store.getState()[language];
+  if (slot?.key === key) return slot.progress;
   const progress = { ...EMPTY, ...loadProgress(key, language) };
-  cache.set(language, { key, progress });
+  setSlot(language, key, progress);
   return progress;
 }
 
+/** Báo khi tiến độ của một ngôn ngữ đổi (kể cả từ tab khác). */
 export function subscribeProgress(listener: () => void, language: LanguageCode = "en") {
-  const onStorage = (event: StorageEvent) => {
-    if (event.key !== null && event.key !== progressStorageKey(currentProgressKey(), language)) return;
-    cache.delete(language);
-    listener();
-  };
-  listeners.add(listener);
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
+  return store.subscribe((state, previous) => {
+    if (state[language]?.progress !== previous[language]?.progress) listener();
+  });
+}
+
+// Tab khác ghi vào localStorage: nạp lại ngăn tương ứng.
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    for (const language of Object.keys(store.getState()) as LanguageCode[]) {
+      if (event.key !== null && event.key !== progressStorageKey(currentProgressKey(), language)) continue;
+      store.setState({ [language]: undefined });
+      readProgress(language);
+    }
+  });
 }
 
 export function update(change: (p: Progress) => Partial<Progress>, language: LanguageCode = "en") {
   const key = currentProgressKey();
   const progress = readProgress(language);
   const next = { ...progress, ...change(progress) };
-  cache.set(language, { key, progress: next });
+  setSlot(language, key, next);
   try {
     saveProgress(key, next, language);
   } catch {
     // chế độ riêng tư: chỉ mất tiến độ
   }
-  listeners.forEach((l) => l());
   queuePush(language);
 }
 
@@ -70,6 +84,13 @@ function queuePush(language: LanguageCode) {
   timers.set(language, window.setTimeout(() => pushServerProgress(language, readProgress(language)).catch(() => {}), 1200));
 }
 
+/** Đẩy lên máy chủ ngay, không chờ gom: dùng cho thông tin bắt buộc phải lưu (kết quả khảo sát) để không mất khi đóng tab hay đổi thiết bị. */
+export function flushProgress(language: LanguageCode = "en") {
+  if (!signedIn) return Promise.resolve();
+  window.clearTimeout(timers.get(language));
+  return pushServerProgress(language, readProgress(language)).catch(() => queuePush(language)); // lỗi mạng: thử lại sau 1,2 giây
+}
+
 /** Gọi khi đã biết trạng thái đăng nhập: kéo tiến độ từ máy chủ, gộp với bản trong máy rồi đẩy bản gộp lên. */
 export async function syncProgress(language: LanguageCode, isSignedIn: boolean) {
   signedIn = isSignedIn;
@@ -77,9 +98,8 @@ export async function syncProgress(language: LanguageCode, isSignedIn: boolean) 
   const remote = await fetchServerProgress(language);
   const key = currentProgressKey();
   const merged = mergeProgress(readProgress(language), remote ?? {});
-  cache.set(language, { key, progress: merged });
+  setSlot(language, key, merged);
   try { saveProgress(key, merged, language); } catch {}
-  listeners.forEach((l) => l());
   await pushServerProgress(language, merged);
 }
 
@@ -88,22 +108,26 @@ export function studied(language: LanguageCode = "en") {
   update((p) => (p.days.includes(today) ? {} : { days: [...p.days, today] }), language);
 }
 
-export function useProgress() {
+/** Tiến độ của khóa đang học. Truyền `select` để chỉ render lại khi phần đó đổi (kết quả phải là giá trị ổn định). */
+export function useProgress(): Progress;
+export function useProgress<T>(select: (progress: Progress) => T): T;
+export function useProgress<T>(select?: (progress: Progress) => T) {
   const { code } = useCourse();
-  return useSyncExternalStore(
-    useCallback((listener) => subscribeProgress(listener, code), [code]),
-    () => readProgress(code),
-    () => EMPTY,
-  );
+  useEffect(() => { readProgress(code); }, [code]);
+  return useStore(store, (slots) => {
+    const progress = slots[code]?.progress ?? EMPTY;
+    return select ? select(progress) : progress;
+  });
 }
 
 export function useProgressActions() {
   const { code } = useCourse();
-  return {
+  return useMemo(() => ({
     update: (change: (p: Progress) => Partial<Progress>) => update(change, code),
     studied: () => studied(code),
-    resetProgress: () => update(({ weeklyGoal, goalPromptDismissed, placementPromptDismissed }) => ({ ...EMPTY, weeklyGoal, goalPromptDismissed, placementPromptDismissed }), code),
-  };
+    flush: () => flushProgress(code),
+    resetProgress: () => update(({ weeklyGoal, goalPromptDismissed, placementPromptDismissed, onboarded, survey }) => ({ ...EMPTY, weeklyGoal, goalPromptDismissed, placementPromptDismissed, onboarded, survey }), code),
+  }), [code]);
 }
 
 function subscribeDay(listener: () => void) {

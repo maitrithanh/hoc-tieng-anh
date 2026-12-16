@@ -1,0 +1,22 @@
+:where(svg[data-paper-icon]) {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.18em;
+  filter: drop-shadow(0 0.8px 0 color-mix(in srgb, currentColor 25%, transparent));
+}
+
+.paper-status { display: inline-flex; align-items: center; gap: 0.3em; }
+.paper-status img { flex: none; }
+
+/* Fill the closed face of these symbols like a layer of tinted card. */
+svg[data-paper-icon="bookmark"],
+svg:is([data-paper-icon="moon"], [data-paper-icon="play"], [data-paper-icon="warning"]) > :first-child,
+svg:is([data-paper-icon="clock"], [data-paper-icon="sun"], [data-paper-icon="user"]) > circle,
+svg:is([data-paper-icon="grid"], [data-paper-icon="lock"], [data-paper-icon="mail"], [data-paper-icon="microphone"]) > rect,
+svg[data-paper-icon="volume"] > path:first-child {
+  fill: color-mix(in srgb, currentColor 26%, transparent);
+}
+
+@media (forced-colors: active) {
+  svg[data-paper-icon] { filter: none; }
+}

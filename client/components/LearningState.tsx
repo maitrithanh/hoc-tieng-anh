@@ -1,6 +1,9 @@
 "use client";
 
-import { ArrowRight } from "iconsax-react";
+import PaperIcon from "@/components/PaperIcon";
+import { useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
+import { ripple } from "@/lib/motion";
 import { useEffect, useState } from "react";
 import { readLearning, type LanguageCode } from "@/lib/languages";
 import { readProgress } from "@/lib/store";
@@ -17,10 +20,11 @@ function useLearned(code: LanguageCode) {
 
 export function LearningBadge({ code }: { code: LanguageCode }) {
   const learned = useLearned(code);
+  const still = useReducedMotion();
   if (learned === null) return null;
   return (
     <span className="atlas-learning">
-      <i aria-hidden="true" />
+      <i aria-hidden="true">{!still && <m.span {...ripple} />}</i>
       Đang học{learned > 0 && <b>{learned} bài</b>}
     </span>
   );
@@ -28,5 +32,5 @@ export function LearningBadge({ code }: { code: LanguageCode }) {
 
 export function LearningAction({ code }: { code: LanguageCode }) {
   const learned = useLearned(code);
-  return <>{learned === null ? "Vào học" : "Học tiếp"} <span aria-hidden="true"><ArrowRight variant="Linear" size={18} color="currentColor" /></span></>;
+  return <>{learned === null ? "Vào học" : "Học tiếp"} <span><PaperIcon name="arrow-right" /></span></>;
 }

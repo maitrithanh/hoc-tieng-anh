@@ -1,7 +1,8 @@
 "use client";
 
+import { animate } from "motion/react";
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import PaperIcon from "@/components/PaperIcon";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
@@ -17,16 +18,22 @@ export function SelectTrigger({ className, children, ...props }: ComponentProps<
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
+        <PaperIcon name="chevron-down" className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
 }
 
+/** Menu mở ra: mờ vào và phóng nhẹ (Radix gắn phần tử khi mở nên chạy ngay khi mount). */
+const openMenu = (element: HTMLElement | null) => {
+  if (element) animate(element, { opacity: [0.5, 1], scale: [0.98, 1] }, { duration: 0.16, ease: "easeOut" });
+};
+
 export function SelectContent({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Content>) {
   return (
     <SelectPrimitive.Content
       data-slot="select-content"
+      ref={openMenu}
       position="popper"
       align="start"
       sideOffset={7}
@@ -35,11 +42,11 @@ export function SelectContent({ className, children, ...props }: ComponentProps<
       {...props}
     >
       <SelectPrimitive.ScrollUpButton className="flex items-center justify-center py-1 text-muted-foreground">
-        <ChevronUpIcon aria-hidden="true" className="size-4" />
+        <PaperIcon name="chevron-up" className="size-4" />
       </SelectPrimitive.ScrollUpButton>
       <SelectPrimitive.Viewport className="p-1.5">{children}</SelectPrimitive.Viewport>
       <SelectPrimitive.ScrollDownButton className="flex items-center justify-center py-1 text-muted-foreground">
-        <ChevronDownIcon aria-hidden="true" className="size-4" />
+        <PaperIcon name="chevron-down" className="size-4" />
       </SelectPrimitive.ScrollDownButton>
     </SelectPrimitive.Content>
   );
@@ -54,7 +61,7 @@ export function SelectItem({ className, children, ...props }: ComponentProps<typ
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator className="absolute end-2.5 inline-flex items-center text-primary">
-        <CheckIcon aria-hidden="true" className="size-4" />
+        <PaperIcon name="check" className="size-4" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   );

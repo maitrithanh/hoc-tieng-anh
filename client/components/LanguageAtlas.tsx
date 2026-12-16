@@ -1,24 +1,26 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { coursePath, type Language } from "@/lib/languages";
+import { rise, unfold, unfoldOnView } from "@/lib/motion";
 import { CourseLinkLoading } from "./AtlasCatalog";
 import { LearningAction, LearningBadge } from "./LearningState";
 import Mascot from "./Mascot";
+import { MotionA, MotionDiv, MotionH1, MotionLi, MotionLink, MotionP } from "./motion";
+import PaperIcon from "./PaperIcon";
 
 export function AtlasHero() {
   return (
     <div className="atlas-hero">
       <div className="atlas-copy">
-        <h1>Mỗi ngôn ngữ, <em>một thế giới</em></h1>
-        <p>Chọn một khóa học và bắt đầu theo nhịp của bạn.</p>
-        <a className="btn atlas-cta" href="#chon-ngon-ngu">
-          Xem các khóa học <span aria-hidden="true">↓</span>
-        </a>
+        <MotionH1 {...rise(0.55)}>Mỗi ngôn ngữ, <em>một thế giới</em></MotionH1>
+        <MotionP {...rise(0.5, 0.065)}>Chọn một khóa học và bắt đầu theo nhịp của bạn.</MotionP>
+        <MotionA className="btn atlas-cta" href="#chon-ngon-ngu" {...rise(0.46, 0.13)}>
+          Xem các khóa học <PaperIcon name="arrow-down" />
+        </MotionA>
       </div>
       <div className="atlas-scene" aria-hidden="true">
         <div className="atlas-contours" />
-        <div className="atlas-scene-art">
+        <MotionDiv className="atlas-scene-art" {...unfold(0.035, 0.68)}>
           <Image
             src="/atlas/atlas-papercraft.webp"
             alt=""
@@ -28,7 +30,7 @@ export function AtlasHero() {
             loading="eager"
             fetchPriority="high"
           />
-        </div>
+        </MotionDiv>
       </div>
     </div>
   );
@@ -36,8 +38,12 @@ export function AtlasHero() {
 
 export function LanguageCard({ language, index }: { language: Language; index: number }) {
   return (
-    <li className="atlas-slot" style={{ "--atlas-order": index } as CSSProperties}>
-      <Link
+    <MotionLi className="atlas-slot" {...unfoldOnView(index)}>
+      <MotionLink
+        whileHover={{ y: -5, rotate: -0.35 }}
+        whileTap={{ scale: 0.985 }}
+        whileFocus={{ y: -3 }}
+        transition={{ duration: 0.2, ease: [0.2, 0.65, 0.25, 1] }}
         className="language-card"
         data-course={language.code}
         href={coursePath(language.code)}
@@ -68,7 +74,7 @@ export function LanguageCard({ language, index }: { language: Language; index: n
         </div>
         <LearningBadge code={language.code} />
         <CourseLinkLoading />
-      </Link>
-    </li>
+      </MotionLink>
+    </MotionLi>
   );
 }

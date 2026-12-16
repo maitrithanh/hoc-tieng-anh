@@ -1,9 +1,12 @@
 "use client";
 
+import * as m from "motion/react-m";
+import { affirm } from "@/lib/motion";
 import { useRef, useState } from "react";
-import { Volume2Icon } from "lucide-react";
+import PaperIcon from "@/components/PaperIcon";
 import SayButton, { speak } from "@/components/SayButton";
 import type { IpaData } from "@/lib/types";
+import { Progress } from "@/components/ui/progress";
 import { useProgressActions } from "@/lib/store";
 
 export default function IpaListening({ pairs }: Pick<IpaData, "pairs">) {
@@ -25,7 +28,10 @@ export default function IpaListening({ pairs }: Pick<IpaData, "pairs">) {
   function advance() {
     setPicked(null);
     setIndex(index + 1);
-    if (index + 1 < count) play.current?.focus();
+    const next = pairs[index + 1];
+    if (!next) return;
+    play.current?.focus();
+    speak(next.words[next.answer][0], 0.93, "en-GB"); // bấm "Câu tiếp theo" là một cử chỉ của người dùng nên được phép tự phát
   }
 
   if (!pair) return (
@@ -41,21 +47,23 @@ export default function IpaListening({ pairs }: Pick<IpaData, "pairs">) {
         <span className="tag">Câu {index + 1}/{count}</span>
         <strong>/{pair.focus[0]}/ hay /{pair.focus[1]}/?</strong>
       </div>
+      <Progress value={index + (picked !== null ? 1 : 0)} max={count} aria-label="Tiến độ nghe" />
       <button type="button" className="btn" ref={play} onClick={() => speak(pair.words[pair.answer][0], 0.93, "en-GB")}>
-        <Volume2Icon size={16} aria-hidden="true" /> Nghe từ
+        <PaperIcon name="volume" size={16} /> Nghe từ
       </button>
       <div className="ipa-word-choices" role="group" aria-label="Chọn từ bạn nghe được">
         {pair.words.map(([word, transcription], i) => (
-          <button
+          <m.button
             key={word}
             type="button"
             className="btn ghost ipa-word-choice"
             data-result={picked === null ? undefined : i === pair.answer ? "right" : i === picked ? "wrong" : undefined}
             disabled={picked !== null}
             onClick={() => choose(i)}
+            {...(picked !== null && i === pair.answer ? affirm : {})}
           >
             <span lang="en-GB">{word}</span> <span className="ipa-symbol">/{transcription}/</span>
-          </button>
+          </m.button>
         ))}
       </div>
       {picked !== null && (
@@ -66,7 +74,7 @@ export default function IpaListening({ pairs }: Pick<IpaData, "pairs">) {
           </p>
           <div className="row ipa-listen-actions">
             {pair.words.map(([word]) => <SayButton key={word} text={word} label={word} voiceLocale="en-GB" />)}
-            <button type="button" className="btn" onClick={advance}>{index + 1 === count ? "Xem kết quả" : "Câu tiếp theo"} →</button>
+            <button type="button" className="btn" onClick={advance}>{index + 1 === count ? "Xem kết quả" : "Câu tiếp theo"} <PaperIcon name="arrow-right" /></button>
           </div>
         </div>
       )}

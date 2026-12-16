@@ -1,4 +1,5 @@
-import { BookmarkIcon, CheckIcon } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import PaperIcon from "@/components/PaperIcon";
 
 export default function ExamNavigator({ answers, marked, current, onSelect }: {
   answers: (string | null)[];
@@ -13,7 +14,7 @@ export default function ExamNavigator({ answers, marked, current, onSelect }: {
       <div className="exam-navigator-summary">
         <span>Đã trả lời</span><strong>{answered}/{answers.length}</strong>
       </div>
-      <progress value={answered} max={answers.length} aria-label="Số câu đã trả lời" />
+      <Progress value={answered} max={answers.length} aria-label="Số câu đã trả lời" />
       <nav className="exam-question-grid" aria-label="Chuyển câu hỏi">
         {answers.map((answer, i) => {
           const flagged = marked.includes(i);
@@ -27,15 +28,15 @@ export default function ExamNavigator({ answers, marked, current, onSelect }: {
               onClick={() => onSelect(i)}
             >
               {i + 1}
-              {answer !== null && <CheckIcon className="answered-check" size={11} strokeWidth={3} aria-hidden="true" />}
-              {flagged && <BookmarkIcon size={11} aria-hidden="true" />}
+              {answer !== null && <PaperIcon name="check" className="answered-check" size={11} strokeWidth={3} />}
+              {flagged && <PaperIcon name="bookmark" size={11} />}
             </button>
           );
         })}
       </nav>
       <div className="exam-navigator-legend">
-        <span><CheckIcon size={13} aria-hidden="true" /> Đã trả lời</span>
-        <span><BookmarkIcon size={13} aria-hidden="true" /> Xem lại</span>
+        <span><PaperIcon name="check" size={13} /> Đã trả lời</span>
+        <span><PaperIcon name="bookmark" size={13} /> Xem lại</span>
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 import { getCourseOutline, requireLanguage } from "@/lib/course-page";
+import PaperIcon from "@/components/PaperIcon";
 import { coursePath, levelLabel } from "@/lib/languages";
 import { getLessonArt } from "@/lib/lesson-art";
 import type { Metadata } from "next";
@@ -6,16 +7,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import LessonStudy from "@/components/lesson/LessonStudy";
 import LessonScene from "@/components/lesson/LessonScene";
-import LessonTabs from "@/components/lesson/LessonTabs";
+import LessonFlow from "@/components/lesson/LessonFlow";
+import LessonResult from "@/components/lesson/LessonResult";
 import Mascot, { type MascotPose } from "@/components/Mascot";
-import StudyIcon from "@/components/StudyIcon";
+import { lessonKey } from "@/lib/course-content";
+import { STEPS, type StepKey } from "@/lib/lesson-flow";
 import "@/app/lessons.css";
 
-const TABS = [
-  ["grammar", "Ngữ pháp"], ["vocab", "Từ vựng"], ["listen", "Nghe"], ["speak", "Nói"],
-  ["read", "Đọc"], ["write", "Viết"], ["test", "Bài kiểm tra"],
-] as const;
-type Tab = (typeof TABS)[number][0];
+type Tab = StepKey;
 type Props = PageProps<"/hoc/[language]/bai/[level]/[lesson]/[[...tab]]">;
 
 const TAB_MASCOTS: Record<Tab, MascotPose> = {
@@ -26,6 +25,7 @@ const TAB_MASCOTS: Record<Tab, MascotPose> = {
   read: "reading",
   write: "reading",
   test: "exam",
+  result: "celebrating",
 };
 
 async function load(params: Props["params"]) {
@@ -35,14 +35,14 @@ async function load(params: Props["params"]) {
   const level = (await getCourseOutline(course.code)).find((entry) => entry.id === id);
   const index = level?.lessons.findIndex((lesson) => String(lesson.id) === number) ?? -1;
   const lesson = level?.lessons[index];
-  const t = TABS.findIndex(([k]) => k === (segments?.[0] ?? "grammar"));
+  const t = STEPS.findIndex(({ key }) => key === (segments?.[0] ?? "grammar"));
   if (!level || !lesson || t < 0) notFound();
   return { course, level, lesson, index, t };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { level, lesson, t } = await load(params);
-  const label = t === 0 && lesson.practice ? "Thực hành" : TABS[t][1];
+  const label = t === 0 && lesson.practice ? "Thực hành" : STEPS[t].label;
   return { title: `${lesson.t} – ${label} (${levelLabel(level.id)})` };
 }
 
@@ -50,9 +50,15 @@ export default async function LessonPage({ params }: Props) {
   const { course, level, lesson, index, t } = await load(params);
   const base = coursePath(course.code, `/bai/${level.id}/${lesson.id}`);
   const nextLesson = level.lessons[index + 1];
-  const href = (i: number) => (i ? `${base}/${TABS[i][0]}` : base);
+  const step = STEPS[t];
+  const hrefOf = (key: StepKey) => (key === "grammar" ? base : `${base}/${key}`);
+  const hrefs = Object.fromEntries(STEPS.map(({ key }) => [key, hrefOf(key)])) as Record<StepKey, string>;
   const art = getLessonArt(course.code, level.id, lesson.id);
-  const pose = TAB_MASCOTS[TABS[t][0]];
+  const pose = TAB_MASCOTS[step.key];
+  const following = STEPS[t + 1];
+  const next = nextLesson
+    ? { href: coursePath(course.code, `/bai/${level.id}/${nextLesson.id}`), label: "Bài tiếp theo" }
+    : { href: coursePath(course.code, `/bai-thi/${level.id}`), label: "Thi cuối cấp độ" };
 
   return (
     <div className="wrap">
@@ -63,25 +69,19 @@ export default async function LessonPage({ params }: Props) {
         </div>
         {art ? <LessonScene key={art} src={art} pose={pose} /> : <Mascot pose={pose} />}
       </header>
-      <LessonTabs>
-        {TABS.map(([k, label], i) => (
-          <Link key={k} href={href(i)} scroll={false} aria-current={i === t ? "page" : undefined}>
-            <StudyIcon name={k} size={28} />
-            {k === "grammar" && lesson.practice ? "Thực hành" : label}
-          </Link>
-        ))}
-      </LessonTabs>
-      {/* key: đổi bài hoặc tab thì làm mới trạng thái câu trả lời */}
-      <LessonStudy key={base} tab={TABS[t][0]} course={course.code} level={level.id} number={lesson.id} locale={course.locale} />
-      <div className="row lesson-next">
-        {t < TABS.length - 1 ? (
-          <Link className="btn" href={href(t + 1)}>Tiếp: {TABS[t + 1][1]} →</Link>
-        ) : nextLesson ? (
-          <Link className="btn" href={coursePath(course.code, `/bai/${level.id}/${nextLesson.id}`)}>Bài tiếp theo →</Link>
-        ) : (
-          <Link className="btn" href={coursePath(course.code, `/bai-thi/${level.id}`)}>Thi cuối cấp độ →</Link>
+      <LessonFlow current={step.key} hrefs={hrefs} labels={lesson.practice ? { grammar: "Thực hành" } : undefined} />
+      {step.key === "result"
+        ? <LessonResult id={lessonKey(level.id, lesson.id)} title={lesson.t} next={next} testHref={hrefs.test} reviewHref={hrefs.grammar} />
+        : (
+          <>
+            {/* key: đổi bài hoặc bước thì làm mới trạng thái câu trả lời */}
+            <LessonStudy key={base} tab={step.key} course={course.code} level={level.id} number={lesson.id} locale={course.locale} />
+            <div className="flow-actions lesson-next">
+              {t > 0 && <Link className="btn ghost" href={hrefOf(STEPS[t - 1].key)}><PaperIcon name="arrow-left" /> Quay lại</Link>}
+              <Link className="btn" href={hrefOf(following.key)}>{step.key === "test" ? "Xem kết quả" : `Tiếp: ${following.label}`} <PaperIcon name="arrow-right" /></Link>
+            </div>
+          </>
         )}
-      </div>
     </div>
   );
 }

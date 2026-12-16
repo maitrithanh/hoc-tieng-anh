@@ -19,7 +19,6 @@ body:has(.goal-dialog[open]) { overflow: hidden; }
 }
 
 .goal-dialog::backdrop { background: #16282478; backdrop-filter: blur(10px) saturate(1.4); }
-.goal-dialog[open] { animation: goal-arrive .25s ease-out; }
 
 .goal-layout {
   display: grid;
@@ -78,9 +77,8 @@ body:has(.goal-dialog[open]) { overflow: hidden; }
   border: 1px solid transparent;
   border-radius: 15px;
   background: var(--sunken);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   -webkit-tap-highlight-color: transparent;
-  transition: background-color .16s ease, box-shadow .16s ease;
 }
 
 .goal-option:hover { background: color-mix(in srgb, var(--primary-light) 38%, var(--sunken)); }
@@ -144,15 +142,10 @@ body:has(.goal-dialog[open]) { overflow: hidden; }
   color: var(--muted);
   font: inherit;
   font-size: .82rem;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .goal-clear:hover { color: var(--fg); }
-
-@keyframes goal-arrive {
-  from { opacity: .45; transform: translateY(10px) scale(.985); }
-  to { opacity: 1; transform: none; }
-}
 
 @media (max-width: 605px) {
   .goal-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }

@@ -35,6 +35,11 @@ final class ProgressController extends ApiController
             'goalPromptDismissed' => ['boolean'],
             'placementPromptDismissed' => ['boolean'],
             'placed' => ['nullable', 'string', 'max:16'],
+            'onboarded' => ['boolean'],
+            'survey' => ['nullable', 'array'],
+            'survey.experience' => ['required_with:survey', 'string', Rule::in(['never', 'few', 'basic', 'fluent'])],
+            'survey.goal' => ['required_with:survey', 'string', Rule::in(['travel', 'work', 'exam', 'fun'])],
+            'survey.minutes' => ['required_with:survey', 'integer', Rule::in([5, 10, 20, 30])],
         ]);
         validator(['language' => $language], ['language' => [Rule::exists('languages', 'code')]])->validate();
 

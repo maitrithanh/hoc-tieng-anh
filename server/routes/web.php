@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AskAiController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CourseQuizController;
 use App\Http\Controllers\ProgressController;
@@ -19,3 +20,5 @@ Route::prefix('api/courses/{course}/quizzes')->controller(CourseQuizController::
     });
 
 Route::post('api/progress/{language}', [ProgressController::class, 'update'])->middleware(['auth:web', 'throttle:60,1']);
+
+Route::post('api/ai/explain', AskAiController::class)->middleware(['auth:web', 'throttle:ai', 'cache.headers:no_store;private']);

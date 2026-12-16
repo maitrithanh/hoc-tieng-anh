@@ -1,11 +1,26 @@
 /* Lộ trình: mỗi cấp độ là một con đường nối các bài học. */
-.path { display: grid; gap: 22px; margin: 20px 0 0; padding: 0; list-style: none; }
-.path-level { display: grid; gap: 16px; padding: clamp(16px, 3vw, 26px); border-radius: 28px; background: var(--surface); box-shadow: var(--shadow); }
+.path { display: grid; gap: 14px; margin: 20px 0 0; padding: 0; list-style: none; }
+.path-level { padding: clamp(12px, 2.4vw, 20px); border-radius: 24px; background: var(--surface); }
+.path-level[data-state="current"] { padding: clamp(16px, 3vw, 26px); }
+.path-level[data-state="future"] { background: var(--sunken); }
+.path-level > details { margin: 0; padding: 0; background: transparent; box-shadow: none; }
+.path-level > details > .path-lessons { margin-top: 16px; }
+.path-head { cursor: pointer; list-style: none; }
+.path-head::-webkit-details-marker { display: none; }
+.path-head:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 16px; }
+.path-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
+.path-trail i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--fg) 16%, transparent); }
+.path-trail i[data-done="true"] { background: var(--primary); }
+.path-trail .path-trail-end { width: 12px; height: 12px; border-radius: 3px; background: #f2b13c; }
+.path-toggle { color: var(--primary); font-size: .8rem; }
+.path-toggle-open, details[open] .path-toggle-closed { display: none; }
+details[open] .path-toggle-open { display: inline; }
+.path-level[data-state="current"] .path-toggle { display: none; }
 .path-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
-.path-head-copy h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.02em; }
+.path-head-copy h2 { margin: 0; font-size: 1.15rem; letter-spacing: -.02em; }
 .path-head-copy p { margin: 3px 0 0; color: var(--muted); font-size: .9rem; }
 .path-head-progress { display: grid; gap: 6px; min-width: 120px; justify-items: end; color: var(--muted); font-size: .8rem; font-weight: 800; }
-.path-head-progress progress { width: 120px; height: 8px; }
+.path-head-progress .progress { width: 120px; height: 8px; }
 
 .path-lessons { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .path-lessons > li { position: relative; }
@@ -28,12 +43,18 @@
   gap: 14px;
   padding: 12px 16px 12px 14px;
   border-radius: 20px;
-  background: var(--sunken);
+  background: color-mix(in srgb, var(--sunken) 78%, var(--surface));
   color: var(--fg);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 6%, transparent);
-  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
 }
-.path-lesson:hover { transform: translateX(3px); background: color-mix(in srgb, var(--primary) 8%, var(--sunken)); }
+.path-lesson:hover { background: color-mix(in srgb, var(--primary) 8%, var(--sunken)); }
+.path-lesson-illustrated { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.path-lesson-media { display: contents; }
+.path-thumbnail {
+  display: block;
+  width: clamp(76px, 12vw, 120px);
+  height: auto;
+  border-radius: 12px;
+}
 .path-node {
   display: grid;
   place-items: center;
@@ -43,9 +64,7 @@
   background: var(--surface);
   color: var(--muted);
   font-weight: 850;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--fg) 14%, transparent);
 }
-.path-node svg { width: 20px; height: 20px; }
 .path-body { display: grid; gap: 4px; min-width: 0; }
 .path-body b { font-size: 1rem; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .path-tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -53,26 +72,59 @@
 .path-go { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .85rem; font-weight: 800; white-space: nowrap; }
 .path-go svg { width: 18px; height: 18px; }
 
-li[data-state="done"] .path-node { background: var(--primary); color: var(--on-primary); box-shadow: none; }
+li[data-state="done"] .path-node { background: var(--primary); color: var(--on-primary); }
 li[data-state="done"] .path-body b { color: var(--muted); }
-li[data-state="next"] .path-lesson { background: color-mix(in srgb, var(--primary) 12%, var(--surface)); box-shadow: inset 0 0 0 2px var(--primary); }
-li[data-state="next"] .path-node { background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 22%, transparent); }
+li[data-state="next"] .path-lesson { background: var(--primary-light); }
+li[data-state="next"] .path-lesson:hover { background: color-mix(in srgb, var(--primary) 12%, var(--primary-light)); }
+li[data-state="next"] .path-node { background: var(--primary); color: var(--on-primary); }
 li[data-state="next"] .path-go { color: var(--primary); }
 li[data-state="exam"] .path-exam { background: linear-gradient(120deg, color-mix(in srgb, #f2b13c 18%, var(--surface)), var(--sunken)); }
-li[data-state="exam"] .path-node { background: #f2b13c; color: #4a3200; box-shadow: none; }
-@media (prefers-reduced-motion: no-preference) {
-  li[data-state="next"] .path-node { animation: path-pulse 1.8s ease-in-out infinite; }
-}
-@keyframes path-pulse { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--primary) 8%, transparent); } }
+.path-milestone { color: #8a5d00; font-size: .72rem; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+li[data-state="exam"] .path-node { background: #f2b13c; color: #4a3200; }
+.path-node { position: relative; isolation: isolate; }
+.path-node > .path-ripple { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--primary); }
 
-.roadmap-continue { max-width: 100%; }
+.roadmap-legend { display: flex; flex-wrap: wrap; gap: 6px 4px; margin: 10px 0 0; padding: 0; list-style: none; counter-reset: stage; font-size: .85rem; font-weight: 750; }
+.roadmap-legend li { counter-increment: stage; padding: 3px 10px; border-radius: 999px; background: var(--sunken); }
+.roadmap-legend li::before { content: counter(stage) ". "; color: var(--primary); }
+.roadmap-legend li:not(:last-child)::after { content: " →"; color: var(--muted); }
+
+.roadmap-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 24px; padding: clamp(16px, 3vw, 26px); border-radius: 24px; background: color-mix(in srgb, var(--primary) 10%, var(--surface)); box-shadow: var(--shadow); }
+.roadmap-hero-kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); font-size: .8rem; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+.roadmap-here { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+.roadmap-hero h2 { margin: 4px 0 0; font-size: 1.35rem; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.roadmap-hero p { margin: 4px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.roadmap-hero-side { display: grid; gap: 12px; justify-items: stretch; min-width: 220px; }
+.roadmap-hero-progress { display: grid; gap: 6px; color: var(--muted); font-size: .8rem; font-weight: 800; }
+.roadmap-hero-progress .progress { width: 100%; height: 8px; }
+.roadmap-continue { max-width: 100%; justify-content: center; }
 .roadmap-continue svg { width: 16px; height: 16px; margin-inline-end: 6px; }
 
 @media (max-width: 640px) {
+  .roadmap-hero { grid-template-columns: minmax(0, 1fr); }
+  .roadmap-hero-side { min-width: 0; }
   .path-head { grid-template-columns: auto minmax(0, 1fr); }
   .path-head-progress { grid-column: 1 / -1; justify-items: start; grid-auto-flow: column; align-items: center; gap: 12px; }
-  .path-head-progress progress { flex: 1; width: 100%; }
+  .path-head-progress .progress { flex: 1; width: 100%; }
   .path-go:not(:has(span)) { display: none; }
+  .path-lesson-illustrated { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  .path-lesson-illustrated .path-lesson-media { display: block; position: relative; }
+  .path-lesson-illustrated .path-thumbnail { width: clamp(80px, 25vw, 110px); }
+  .path-lesson-illustrated .path-node {
+    position: absolute;
+    z-index: 1;
+    inset: 5px auto auto 5px;
+    width: 24px;
+    height: 24px;
+    font-size: .75rem;
+  }
+  .path-lesson-illustrated .path-node img { width: 18px; height: 18px; }
+  .path-lessons > li:has(> .path-lesson-illustrated)::before { display: none; }
 }
 .page-heading .button-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .page-heading .button-row .btn { width: auto; }
+
+/* Tiêu đề cụm 5 bài (chỉ hiện ở cấp có nhiều hơn 5 bài). */
+.path-cluster { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 6px; padding: 2px 4px 0; color: var(--muted); font-size: .8rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+.path-cluster b { color: var(--fg); }
+.path-lessons > li.path-cluster::before { display: none; }

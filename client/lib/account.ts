@@ -49,24 +49,50 @@ export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> 
   return readData<T>(await request(path, { signal }));
 }
 
-export async function getAccount(signal: AbortSignal) {
-  const response = await request("/api/auth/me", { signal });
-  return response.status === 401 ? null : readData<Account>(response);
+// Nhiều component cùng hỏi "ai đang đăng nhập" khi vào trang: dùng chung một request đang bay.
+// Người gọi tự bỏ qua kết quả bằng signal của mình, nên request chung không bị hủy theo họ.
+let accountRequest: Promise<Account | null> | undefined;
+
+if (typeof window !== "undefined") {
+  window.addEventListener(ACCOUNT_SESSION_CHANGED, () => { accountRequest = undefined; });
 }
 
-async function post(path: string, body?: BodyInit, json = false) {
-  const csrf = await request("/sanctum/csrf-cookie");
-  const cookie = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("XSRF-TOKEN="));
-  if (!csrf.ok || !cookie) throw new Error("Chưa khởi tạo được phiên tài khoản. Hãy thử lại.");
+export function getAccount(signal?: AbortSignal) {
+  accountRequest ??= request("/api/auth/me")
+    .then((response) => (response.status === 401 ? null : readData<Account>(response)))
+    .finally(() => { accountRequest = undefined; });
+  return new Promise<Account | null>((resolve, reject) => {
+    if (signal?.aborted) return reject(new DOMException("Aborted", "AbortError"));
+    signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+    accountRequest!.then(resolve, reject);
+  });
+}
 
-  return request(path, {
+const csrfToken = () => {
+  const cookie = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("XSRF-TOKEN="));
+  return cookie && decodeURIComponent(cookie.slice("XSRF-TOKEN=".length));
+};
+
+async function post(path: string, body?: BodyInit, json = false) {
+  // Cookie CSRF còn hạn thì dùng lại, tiết kiệm một request cho mỗi lần gửi.
+  let token = csrfToken();
+  if (!token) {
+    const csrf = await request("/sanctum/csrf-cookie");
+    token = csrf.ok ? csrfToken() : undefined;
+  }
+  if (!token) throw new Error("Chưa khởi tạo được phiên tài khoản. Hãy thử lại.");
+
+  const response = await request(path, {
     method: "POST",
     body,
-    headers: {
-      "X-XSRF-TOKEN": decodeURIComponent(cookie.slice("XSRF-TOKEN=".length)),
-      ...(json ? { "Content-Type": "application/json" } : {}),
-    },
+    headers: { "X-XSRF-TOKEN": token, ...(json ? { "Content-Type": "application/json" } : {}) },
   });
+  // Phiên hết hạn làm token cũ bị từ chối (419): lấy token mới và gửi lại một lần.
+  if (response.status !== 419) return response;
+  await request("/sanctum/csrf-cookie");
+  const fresh = csrfToken();
+  if (!fresh) return response;
+  return request(path, { method: "POST", body, headers: { "X-XSRF-TOKEN": fresh, ...(json ? { "Content-Type": "application/json" } : {}) } });
 }
 
 export async function apiPost<T>(path: string, body: object): Promise<T> {

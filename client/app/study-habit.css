@@ -55,7 +55,6 @@
 
 .study-habit-compact .habit-flame { width: 62px; }
 .habit-streak[data-active="false"] .habit-flame { filter: saturate(.56); opacity: .78; }
-.habit-streak[data-active="true"] .habit-flame { animation: habit-ignite .48s ease-out; }
 
 .habit-goal { min-width: 0; }
 
@@ -115,16 +114,10 @@
 .habit-week [aria-current="date"] .habit-dot { outline: 1.5px solid #ee6a24; outline-offset: 2px; }
 .habit-week-status { margin: 0; font-size: .8rem; font-variant-numeric: tabular-nums; }
 .habit-goal[data-reached="true"] .habit-week-status { color: var(--primary); font-weight: 800; }
-.habit-goal progress { --bar-from: #ee6a24; --bar-to: #ffb25e; }
-.habit-goal[data-reached="true"] progress { --bar-from: var(--primary); --bar-to: color-mix(in srgb, var(--primary) 62%, #fff); }
-.habit-goal progress { height: 8px; margin-top: 8px; }
+.habit-goal .progress { --bar-from: #ee6a24; --bar-to: #ffb25e; }
+.habit-goal[data-reached="true"] .progress { --bar-from: var(--primary); --bar-to: color-mix(in srgb, var(--primary) 62%, #fff); }
+.habit-goal .progress { height: 8px; margin-top: 8px; }
 .habit-badges-link { justify-self: start; align-self: end; font-size: .82rem; font-weight: 750; }
-
-@keyframes habit-ignite {
-  from { transform: scale(.9) rotate(-6deg); }
-  62% { transform: scale(1.09) rotate(3deg); }
-  to { transform: none; }
-}
 
 @media (max-width: 620px) {
   .study-habit:not(.study-habit-compact) { grid-template-columns: minmax(0, 1fr); gap: 12px; }

@@ -1,5 +1,7 @@
 "use client";
 
+import * as m from "motion/react-m";
+import { starPick } from "@/lib/motion";
 import Image from "next/image";
 import { useState, type SubmitEvent } from "react";
 import { useHydrated } from "@/lib/store";
@@ -59,7 +61,7 @@ function FeedbackForm() {
                 setFeedback({ ...feedback, rating: score });
                 setStatus("");
               }} />
-              <Image src="/icons/feedback-star.webp" alt="" width={40} height={40} unoptimized />
+              <MotionImage src="/icons/feedback-star.webp" alt="" width={40} height={40} unoptimized {...(score === feedback.rating ? starPick : {})} />
               <span className="sr-only">{score} sao</span>
             </label>
           ))}
@@ -79,6 +81,8 @@ function FeedbackForm() {
     </form>
   );
 }
+
+const MotionImage = m.create(Image);
 
 export default function LandingFeedback() {
   const hydrated = useHydrated();

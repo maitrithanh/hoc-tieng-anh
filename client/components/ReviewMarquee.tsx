@@ -1,4 +1,5 @@
 import type { Review } from "@/lib/reviews";
+import MarqueeRow from "./MarqueeRow";
 
 function ReviewCard({ review }: { review: Review }) {
   return (
@@ -18,7 +19,7 @@ function ReviewCard({ review }: { review: Review }) {
   );
 }
 
-/** Hai hàng đánh giá tự trượt ngược chiều nhau; rê chuột thì dừng, bật giảm chuyển động thì thành hàng cuộn tay. */
+/** Hai hàng đánh giá tự trượt ngược chiều nhau; rê chuột thì dừng, bật giảm chuyển động thì thành hàng cuộn tay (xem MarqueeRow). */
 export default function ReviewMarquee({ reviews }: { reviews: Review[] }) {
   if (reviews.length === 0) return null;
   const half = Math.ceil(reviews.length / 2);
@@ -29,16 +30,14 @@ export default function ReviewMarquee({ reviews }: { reviews: Review[] }) {
       <h2 id="review-title">Người học nói gì về LênTrình</h2>
       <div className="review-rows">
         {rows.map((row, rowIndex) => (
-          <div className="review-row" data-reverse={rowIndex === 1} key={rowIndex}>
-            <div className="review-track">
-              {/* Lặp sáu lần để hàng luôn tràn màn hình và vòng trượt (-50%) liền mạch; các bản lặp ẩn khỏi trình đọc màn hình. */}
-              {[0, 1, 2, 3, 4, 5].map((copy) => (
-                <div className="review-group" key={copy} aria-hidden={copy > 0 || undefined}>
-                  {row.map((review, index) => <ReviewCard review={review} key={`${copy}-${index}`} />)}
-                </div>
-              ))}
-            </div>
-          </div>
+          <MarqueeRow key={rowIndex} seconds={rowIndex === 1 ? 72 : 60} reverse={rowIndex === 1}>
+            {/* Lặp sáu lần để hàng luôn tràn màn hình và vòng trượt (-50%) liền mạch; các bản lặp ẩn khỏi trình đọc màn hình. */}
+            {[0, 1, 2, 3, 4, 5].map((copy) => (
+              <div className="review-group" key={copy} aria-hidden={copy > 0 || undefined}>
+                {row.map((review, index) => <ReviewCard review={review} key={`${copy}-${index}`} />)}
+              </div>
+            ))}
+          </MarqueeRow>
         ))}
       </div>
     </section>

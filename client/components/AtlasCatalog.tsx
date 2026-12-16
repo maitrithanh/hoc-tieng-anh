@@ -1,9 +1,10 @@
 "use client";
 
 import { useLinkStatus } from "next/link";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ScreenSkeleton } from "./CourseSkeleton";
+import { MotionH2 } from "./motion";
 
 export function CourseLinkLoading() {
   const { pending } = useLinkStatus();
@@ -11,25 +12,9 @@ export function CourseLinkLoading() {
 }
 
 export default function AtlasCatalog({ children }: { children: ReactNode }) {
-  const catalog = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const section = catalog.current;
-    if (!section || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      section.dataset.visible = "true";
-      observer.disconnect();
-    }, { threshold: 0.12 });
-
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section className="atlas-catalog" id="chon-ngon-ngu" aria-labelledby="atlas-catalog-title" ref={catalog}>
-      <h2 id="atlas-catalog-title">Chọn ngôn ngữ</h2>
+    <section className="atlas-catalog" id="chon-ngon-ngu" aria-labelledby="atlas-catalog-title">
+      <MotionH2 id="atlas-catalog-title" initial={{ opacity: 0.52, y: 13 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.5 }} transition={{ duration: 0.38, ease: [0.2, 0.65, 0.25, 1] }}>Chọn ngôn ngữ</MotionH2>
       <ul className="atlas-grid" role="list">{children}</ul>
     </section>
   );

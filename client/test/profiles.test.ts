@@ -25,7 +25,7 @@ test("hồ sơ đã tạo từ trước vẫn đọc được và lưu riêng ti
   }
 
   const guest = currentProgressKey();
-  const original: Progress = { done: { "a1-0": true }, tests: {}, known: {}, writing: {}, days: [], weeklyGoal: 5, goalPromptDismissed: true, placementPromptDismissed: true, placed: null };
+  const original: Progress = { done: { "a1-0": true }, tests: {}, known: {}, writing: {}, days: [], weeklyGoal: 5, goalPromptDismissed: true, placementPromptDismissed: true, placed: null, onboarded: false, survey: null };
   saveProgress(guest, original);
   const japanese: Progress = { ...original, done: { "nhap-mon-0": true }, weeklyGoal: 3, goalPromptDismissed: false };
   saveProgress(guest, japanese, "ja");

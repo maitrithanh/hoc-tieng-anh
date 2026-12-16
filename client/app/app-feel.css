@@ -1,0 +1,14 @@
+/* Cảm giác như app: không highlight khi chạm, không bôi đen giao diện, không kéo bật nảy, nhấn có phản hồi. */
+html { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+:where(a, button, summary, [role="button"], label, .card, .nav, .mobile-tabbar) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+:where(a, button, input, select, textarea, summary) { touch-action: manipulation; }
+:where(p, h1, h2, h3, li, input, textarea, .selectable) { -webkit-user-select: text; user-select: text; }
+:where(img, svg) { -webkit-user-drag: none; }
+
+/* Hover chỉ có trên chuột; trên cảm ứng dùng trạng thái nhấn. */
+
+/* Chạy dạng app đã cài (standalone): bỏ viền thừa, chừa chỗ cho thanh trạng thái. */
+@media (display-mode: standalone) {
+  body { overscroll-behavior: none; }
+  .landing-footer { display: none; }
+}

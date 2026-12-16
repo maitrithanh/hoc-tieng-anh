@@ -1,5 +1,6 @@
 "use client";
 
+import AiExplain from "@/components/AiExplain";
 import { useEffect, useId, useRef, useState, type Ref, type SubmitEvent } from "react";
 import LessonCelebration from "@/components/lesson/LessonCelebration";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -107,6 +108,7 @@ export function QuizForm({ attempt, submitText = "Nộp bài", formRef, celebrat
                 {feedback?.why}
               </p>
             )}
+            {result && !result.marks[i] && <AiExplain context={{ question: item.q, options: item.options, right: feedback?.right, picked: picked[i] ?? undefined, why: feedback?.why }} />}
           </div>
         );
       })}

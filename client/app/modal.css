@@ -1,0 +1,75 @@
+/* Giao diện chung cho mọi hộp thoại: nền sạch, viền mảnh, bóng nhẹ, một cột. Nạp sau cùng nên ghi đè các file khác. */
+dialog:is(.entry-dialog,.confirm-dialog,.profile-dialog,.goal-dialog,.exam-dialog) {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px #0a1a1410, 0 24px 48px -16px #0a1a1459, 0 48px 96px -32px #0a1a1440;
+}
+
+dialog:is(.entry-dialog,.confirm-dialog,.profile-dialog,.goal-dialog,.exam-dialog)::backdrop {
+  background: #0c1b1766;
+  backdrop-filter: blur(4px);
+}
+
+/* Chuyển động hộp thoại do Motion điều khiển (components/DialogMotion.tsx); nền mờ đọc biến --backdrop-o kế thừa từ hộp thoại. */
+dialog::backdrop { opacity: var(--backdrop-o, 1); }
+
+/* Hộp xác nhận */
+.confirm-dialog { width: min(420px, calc(100% - 32px)); padding: 28px 24px 22px; text-align: center; }
+.confirm-icon { margin: 0 auto; width: 52px; height: 52px; border-radius: 50%; }
+.confirm-dialog h2 { margin: 16px 0 6px; font-size: 1.2rem; }
+.confirm-body { font-size: .9rem; }
+.confirm-body ul { text-align: left; }
+.confirm-actions { margin-top: 22px; }
+
+/* Hộp thoại đăng nhập / xếp lớp: một cột, phần minh họa thu thành dải đầu hộp */
+.entry-dialog { width: min(456px, calc(100% - 32px)); }
+.entry-layout { grid-template-columns: minmax(0, 1fr); }
+.entry-art {
+  grid-auto-flow: column;
+  justify-content: space-between;
+  justify-items: start;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 64px 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--primary-light);
+}
+.entry-art::before { display: none; }
+.entry-brand { width: 120px; padding: 0; background: none; }
+.entry-course-label { font-size: .82rem; text-align: right; }
+.entry-course-label span { display: block; opacity: .8; font-weight: 600; }
+.account-dialog .entry-mascot { display: none; }
+
+.entry-content { padding: 28px 28px 26px; }
+.entry-title { padding: 0; font-size: 1.55rem; letter-spacing: -.03em; }
+.entry-description { margin: 6px 0 22px; font-size: .92rem; }
+.btn.entry-close { top: 10px; inset-inline-end: 10px; border-radius: 50%; }
+.account-submit { margin-top: 4px; }
+.account-switch { margin-top: 14px; }
+
+.placement-dialog .entry-art { grid-auto-flow: row; justify-content: center; justify-items: center; gap: 2px; padding: 20px 24px 12px; border-bottom: 0; }
+.placement-dialog .entry-mascot { width: 128px; }
+.placement-art-badges { margin-top: 0; }
+.placement-art-badges img { width: 48px; }
+.placement-dialog .entry-content { padding-top: 14px; text-align: center; }
+.placement-facts { justify-content: center; }
+
+/* Điện thoại: hộp thoại trượt lên như bottom sheet thay vì phủ kín màn hình */
+@media (max-width: 680px), (hover: none) and (pointer: coarse) {
+  .entry-dialog, .confirm-dialog {
+    width: 100%;
+    height: auto;
+    max-width: none;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+  }
+  .entry-layout { min-height: 0; grid-template-rows: auto; }
+  .entry-art, .account-dialog .entry-art { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 16px 56px 16px 24px; }
+  .entry-content { padding: 22px 20px calc(22px + env(safe-area-inset-bottom, 0px)); }
+  .placement-dialog .entry-art { display: grid; grid-template-columns: minmax(0, 1fr); padding: 16px 24px 4px; }
+  .placement-dialog .entry-mascot { width: 104px; }
+  .btn.entry-close { top: 10px; }
+}

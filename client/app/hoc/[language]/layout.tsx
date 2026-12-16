@@ -8,7 +8,6 @@ import { requireLanguage } from "@/lib/course-page";
 import { LANGUAGES } from "@/lib/languages";
 
 export const dynamicParams = false;
-export const dynamic = "force-dynamic";
 export const generateStaticParams = () => LANGUAGES.map(({ code }) => ({ language: code }));
 
 export async function generateMetadata({ params }: LayoutProps<"/hoc/[language]">): Promise<Metadata> {

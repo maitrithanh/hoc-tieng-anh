@@ -1,3 +1,4 @@
+import DetailsIcon from "@/components/DetailsIcon";
 import AtlasCatalog from "@/components/AtlasCatalog";
 import Brand from "@/components/Brand";
 import LandingFooter from "@/components/LandingFooter";
@@ -18,7 +19,7 @@ const FAQ = [
 export default function ChooseLanguage() {
   return (
     <div className="language-landing">
-      <header className="atlas-wrap atlas-header"><Brand /></header>
+      <header className="atlas-wrap atlas-header"><Brand entrance /></header>
       <main className="atlas-wrap atlas-main">
         <AtlasHero />
         <AtlasCatalog>
@@ -32,7 +33,7 @@ export default function ChooseLanguage() {
             <h2 id="faq-title">Câu hỏi thường gặp</h2>
             {FAQ.map(([question, answer]) => (
               <details key={question} name="faq">
-                <summary>{question}<span aria-hidden="true">+</span></summary>
+                <summary>{question}<DetailsIcon rotate={45} /></summary>
                 <p>{answer}</p>
               </details>
             ))}

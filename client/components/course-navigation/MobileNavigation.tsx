@@ -1,15 +1,16 @@
-import { BookOpenIcon, ChartNoAxesColumnIncreasingIcon, ChevronLeftIcon, ClipboardCheckIcon, LanguagesIcon, LibraryBigIcon } from "lucide-react";
 import Link from "next/link";
+import PaperIcon from "@/components/PaperIcon";
+import StudyIcon, { type StudyIconName } from "@/components/StudyIcon";
 import { levelLabel } from "@/lib/languages";
 import { courseSections, isCurrentSection, type CourseSection } from "./destinations";
 
 const icons = {
-  "/lo-trinh": BookOpenIcon,
-  "/tu-vung": LibraryBigIcon,
-  "/ngu-phap": LanguagesIcon,
-  "/bai-thi": ClipboardCheckIcon,
-  "/tien-do": ChartNoAxesColumnIncreasingIcon,
-} satisfies Record<CourseSection, typeof BookOpenIcon>;
+  "/lo-trinh": "read",
+  "/tu-vung": "vocab",
+  "/ngu-phap": "grammar",
+  "/bai-thi": "test",
+  "/tien-do": "progress",
+} satisfies Record<CourseSection, StudyIconName>;
 
 export function getMobileBack(path: string) {
   const [section, id] = path.split("/").filter(Boolean);
@@ -23,7 +24,7 @@ export function getMobileBack(path: string) {
 export function MobileBackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link className="btn ghost mobile-back" href={href} aria-label={`Quay lại ${label}`}>
-      <ChevronLeftIcon size={19} aria-hidden="true" />
+      <PaperIcon name="chevron-left" size={19} />
       {label}
     </Link>
   );
@@ -33,13 +34,12 @@ export default function MobileNavigation({ home, path }: { home: string; path: s
   return (
     <nav className="mobile-tabbar" aria-label="Chính">
       {courseSections.map(({ path: section, label }) => {
-        const Icon = icons[section];
         const study = section === "/lo-trinh";
         const active = isCurrentSection(path, section) || (study && path === "");
 
         return (
           <Link key={section} href={study ? home : `${home}${section}`} aria-current={active ? "page" : undefined}>
-            <Icon size={20} aria-hidden="true" />
+            <StudyIcon name={icons[section]} size={25} loading="eager" />
             <span>{study ? "Học" : label}</span>
           </Link>
         );

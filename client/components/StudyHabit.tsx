@@ -1,7 +1,12 @@
 "use client";
 
+import { Progress } from "@/components/ui/progress";
 import Image from "next/image";
+import * as m from "motion/react-m";
+import { ignite } from "@/lib/motion";
+import PaperIcon from "./PaperIcon";
 import Link from "next/link";
+import { useShallow } from "zustand/react/shallow";
 import { useCourse } from "@/components/CourseContext";
 import { coursePath } from "@/lib/languages";
 import { studyWeek } from "@/lib/study-plan";
@@ -11,9 +16,11 @@ import { longestStreak, streak } from "@/lib/text";
 import "@/app/study-habit.css";
 import WeeklyGoalSetup from "./WeeklyGoalSetup";
 
+const MotionImage = m.create(Image);
+
 export default function StudyHabit({ compact = false, allowGoalPrompt = true }: { compact?: boolean; allowGoalPrompt?: boolean }) {
   const { code } = useCourse();
-  const { days, weeklyGoal, goalPromptDismissed } = useProgress();
+  const { days, weeklyGoal, goalPromptDismissed } = useProgress(useShallow(({ days, weeklyGoal, goalPromptDismissed }) => ({ days, weeklyGoal, goalPromptDismissed })));
   const today = useToday();
   const current = today ? streak(days, new Date(`${today}T12:00:00`)) : 0;
   const best = longestStreak(days);
@@ -33,7 +40,7 @@ export default function StudyHabit({ compact = false, allowGoalPrompt = true }: 
           <p className="habit-count"><strong>{current}</strong> ngày liên tiếp</p>
           <p className="habit-record">Kỷ lục {best} ngày</p>
         </div>
-        <Image className="habit-flame" src="/icons/streak.webp" alt="" width={96} height={96} unoptimized />
+        <MotionImage className="habit-flame" src="/icons/streak.webp" alt="" width={96} height={96} unoptimized {...(current > 0 ? ignite : {})} />
       </div>
       <div className="habit-goal" data-reached={reached}>
         <div className="habit-goal-field">
@@ -56,9 +63,9 @@ export default function StudyHabit({ compact = false, allowGoalPrompt = true }: 
           {reached ? `Đạt mục tiêu · Đã học ${studied} ngày` : weeklyGoal === null
             ? `Đã học ${studied} ngày tuần này` : `${studied}/${weeklyGoal} ngày học tuần này`}
         </p>
-        {weeklyGoal !== null && <progress aria-label="Tiến độ mục tiêu tuần" max={weeklyGoal} value={Math.min(studied, weeklyGoal)} />}
+        {weeklyGoal !== null && <Progress aria-label="Tiến độ mục tiêu tuần" max={weeklyGoal} value={Math.min(studied, weeklyGoal)} />}
       </div>
-      {compact && <Link className="habit-badges-link" href={coursePath(code, "/tien-do#achievements-title")}>Huy hiệu chuỗi ngày <span aria-hidden="true">↗</span></Link>}
+      {compact && <Link className="habit-badges-link" href={coursePath(code, "/tien-do#achievements-title")}>Huy hiệu chuỗi ngày <PaperIcon name="arrow-up-right" size={15} /></Link>}
     </article>
   );
 }

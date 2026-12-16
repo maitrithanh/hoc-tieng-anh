@@ -12,7 +12,7 @@ import { streak } from "@/lib/text";
 export default function StreakBadge() {
   const { code } = useCourse();
   const ready = useHydrated();
-  const { days } = useProgress();
+  const days = useProgress((p) => p.days);
   const today = useToday();
   const count = ready && today ? streak(days, new Date(`${today}T12:00:00`)) : 0;
 

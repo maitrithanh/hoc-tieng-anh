@@ -1,4 +1,4 @@
-import { ArrowRightIcon, Clock3Icon, ListChecksIcon } from "lucide-react";
+import PaperIcon from "@/components/PaperIcon";
 import Mascot from "@/components/Mascot";
 import ExamBadge from "./ExamBadge";
 
@@ -18,10 +18,10 @@ export default function ExamIntro({ title, minutes, count, levels, busy, error, 
           <h1>{title}</h1>
           <p>{levels ? "Kiểm tra nhanh để tìm cấp độ phù hợp và bắt đầu lộ trình của bạn." : "Ôn lại những gì đã học và xem lời giải sau khi nộp bài."}</p>
           <div className="exam-facts">
-            <span><ListChecksIcon size={17} aria-hidden="true" />{count} câu</span>
-            <span><Clock3Icon size={17} aria-hidden="true" />{minutes} phút</span>
+            <span><PaperIcon name="checklist" size={17} />{count} câu</span>
+            <span><PaperIcon name="clock" size={17} />{minutes} phút</span>
           </div>
-          <button className="btn" type="button" disabled={busy} onClick={onStart}>{busy ? "Đang tạo đề…" : "Bắt đầu làm bài"}<ArrowRightIcon size={18} aria-hidden="true" /></button>
+          <button className="btn" type="button" disabled={busy} onClick={onStart}>{busy ? "Đang tạo đề…" : "Bắt đầu làm bài"}<PaperIcon name="arrow-right" size={18} /></button>
           {error && <p className="bad" role="alert">{error}</p>}
         </div>
         <Mascot pose="exam" className="exam-intro-art" eager />

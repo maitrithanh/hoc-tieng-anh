@@ -6,6 +6,7 @@ use App\Services\CourseContent;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 final class CourseContentController extends ApiController
 {
@@ -13,7 +14,8 @@ final class CourseContentController extends ApiController
 
     public function outline(string $course): JsonResponse
     {
-        return $this->success($this->content->outline($this->content->course($course)));
+        // ponytail: TTL 10 phút, đổi nội dung bài thì chờ hết hạn hoặc chạy `artisan cache:clear`.
+        return $this->success(Cache::remember("outline.$course", 600, fn () => $this->content->outline($this->content->course($course))));
     }
 
     public function lesson(Request $request, string $course, string $level, int $lesson): JsonResponse

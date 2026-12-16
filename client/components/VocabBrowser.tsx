@@ -1,8 +1,10 @@
 "use client";
 
+import DetailsIcon from "@/components/DetailsIcon";
+import { Progress } from "@/components/ui/progress";
 import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
-import { Undo2Icon, CheckIcon, ChevronDownIcon, SearchIcon, XIcon } from "lucide-react";
+import PaperIcon from "@/components/PaperIcon";
 import { useCourse } from "@/components/CourseContext";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -17,6 +19,7 @@ import type { Word } from "@/lib/types";
 import ExamBadge, { hasLevelBadge } from "./exam/ExamBadge";
 import Mascot from "./Mascot";
 import SayButton from "./SayButton";
+import StudyIcon from "./StudyIcon";
 import VocabTable from "./VocabTable";
 
 type LevelWord = Word & { level: string; topic?: string };
@@ -48,7 +51,7 @@ export default function VocabBrowser({ words, levels, cards }: Props) {
             </SelectContent>
           </Select>
           <div className="vocab-search">
-            <SearchIcon aria-hidden="true" />
+            <PaperIcon name="search" />
             <Input type="search" placeholder={`Tìm từ ${languageNameInSentence(name)} hoặc nghĩa…`} aria-label="Tìm từ" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
           <div className="button-row">
@@ -67,7 +70,7 @@ export default function VocabBrowser({ words, levels, cards }: Props) {
 function TopicList({ words, searching }: { words: LevelWord[]; searching: boolean }) {
   const { locale } = useCourse();
   const hydrated = useHydrated();
-  const { known } = useProgress();
+  const known = useProgress((p) => p.known);
   const levels = new Map<string, Map<string, LevelWord[]>>();
   for (const w of words) {
     const topics = levels.get(w.level) ?? new Map<string, LevelWord[]>();
@@ -78,7 +81,7 @@ function TopicList({ words, searching }: { words: LevelWord[]; searching: boolea
 
   return (
     <div className="vocab-topics">
-      {locale === "en-US" && <Link className="vocab-ipa-link" href={coursePath("en", "/ipa")}>Luyện bảng phiên âm IPA <span aria-hidden="true">→</span></Link>}
+      {locale === "en-US" && <Link className="vocab-ipa-link" href={coursePath("en", "/ipa")}>Luyện bảng phiên âm IPA <PaperIcon name="arrow-right" size={16} /></Link>}
       {[...levels].map(([level, topics], levelIndex) => (
         <section key={level} aria-label={`Cấp độ ${levelLabel(level)}`}>
           <h2 className="vocab-level-title">
@@ -94,8 +97,8 @@ function TopicList({ words, searching }: { words: LevelWord[]; searching: boolea
                   <summary>
                     <span className="vocab-topic-name">{topic}</span>
                     <span className="vocab-topic-meta">{hydrated ? `${learned}/${list.length} đã thuộc` : `${list.length} từ`}</span>
-                    <progress max={list.length} value={learned} aria-hidden="true" />
-                    <ChevronDownIcon className="vocab-topic-chevron" aria-hidden="true" />
+                    <Progress max={list.length} value={learned} aria-hidden />
+                    <DetailsIcon rotate={180} className="details-icon"><PaperIcon name="chevron-down" className="vocab-topic-chevron" /></DetailsIcon>
                   </summary>
                   <VocabTable words={list} locale={locale} bare />
                 </details>
@@ -122,7 +125,7 @@ function Flashcards({ words, matches, level, setLevel, levels }: {
   const [order, setOrder] = useState(() => shuffle(words));
   const [flipped, setFlipped] = useState(false);
   const reduceMotion = useReducedMotion();
-  const { known } = useProgress();
+  const known = useProgress((p) => p.known);
   const pool = order.filter(matches);
   const deck = pool.filter((w) => !known[w.word]);
   const w = deck[0];
@@ -157,10 +160,10 @@ function Flashcards({ words, matches, level, setLevel, levels }: {
   });
 
   return createPortal(
-    <div className="flash-focus" role="dialog" aria-modal="true" aria-label="Học flashcard">
+    <m.div className="flash-focus" role="dialog" aria-modal="true" aria-label="Học flashcard" initial={{ opacity: 0.55, y: 8, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.22, ease: "easeOut" }}>
       <div className="flash-focus-bar">
-        <Link className="btn ghost icon-button" href={coursePath(code, "/tu-vung")} aria-label="Thoát chế độ tập trung"><XIcon aria-hidden="true" /></Link>
-        <progress aria-label="Tiến độ bộ thẻ" max={Math.max(pool.length, 1)} value={pool.length - deck.length} />
+        <Link className="btn ghost icon-button" href={coursePath(code, "/tu-vung")} aria-label="Thoát chế độ tập trung"><PaperIcon name="close" /></Link>
+        <Progress aria-label="Tiến độ bộ thẻ" max={Math.max(pool.length, 1)} value={pool.length - deck.length} />
         <span className="flash-focus-count">{pool.length - deck.length}/{pool.length}</span>
         <Select value={level || allLevels} onValueChange={(next) => setLevel(next === allLevels ? "" : next)}>
           <SelectTrigger aria-label="Cấp độ" className="flash-focus-level">
@@ -175,7 +178,7 @@ function Flashcards({ words, matches, level, setLevel, levels }: {
 
       {!w ? (
         <div className="flash-focus-main flash-focus-done">
-          <p>{pool.length ? "Bạn đã thuộc hết bộ thẻ này 🎉" : "Không có thẻ nào ở cấp độ này."}</p>
+          <p>{pool.length ? <span className="paper-status"><StudyIcon name="completion" size={22} /> Bạn đã thuộc hết bộ thẻ này</span> : "Không có thẻ nào ở cấp độ này."}</p>
           <div className="row button-row center">
             {pool.length > 0 && (
               <button className="btn" type="button" onClick={() => update((p) => {
@@ -212,14 +215,14 @@ function Flashcards({ words, matches, level, setLevel, levels }: {
             </m.button>
           </div>
           <div className="flash-focus-actions">
-            <button className="btn ghost" type="button" onClick={again}><Undo2Icon aria-hidden="true" /> Ôn lại</button>
+            <button className="btn ghost" type="button" onClick={again}><PaperIcon name="undo" /> Ôn lại</button>
             <SayButton text={w.word} voiceLocale={locale === "en-US" ? "en-GB" : undefined} />
-            <button className="btn" type="button" onClick={got}><CheckIcon aria-hidden="true" /> Đã thuộc</button>
+            <button className="btn" type="button" onClick={got}><PaperIcon name="check" /> Đã thuộc</button>
           </div>
           <p className="flash-focus-hint" aria-hidden="true">Space lật thẻ · ← ôn lại · → đã thuộc · Esc thoát</p>
         </>
       )}
-    </div>,
+    </m.div>,
     document.body,
   );
 }

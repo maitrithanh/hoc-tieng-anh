@@ -19,9 +19,11 @@ export default function RememberLanguage() {
     let controller: AbortController;
     function sync() {
       controller?.abort();
-      controller = new AbortController();
-      getAccount(controller.signal)
+      const current = new AbortController();
+      controller = current;
+      getAccount(current.signal)
         .then(async (account) => {
+          if (current.signal.aborted) return;
           await syncProgress(code, !!account);
           if (account && account.language !== code) await saveLanguage(code);
         })

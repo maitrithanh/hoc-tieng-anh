@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightIcon } from "lucide-react";
+import PaperIcon from "@/components/PaperIcon";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import { languageNameInSentence } from "@/lib/languages";
@@ -67,7 +67,7 @@ export default function WeeklyGoalSetup({ weeklyGoal, autoOpen }: { weeklyGoal: 
     <>
       <button type="button" className="btn ghost habit-goal-trigger" aria-haspopup="dialog" onClick={open}>
         {weeklyGoal === null ? "Đặt mục tiêu" : "Đổi mục tiêu"}
-        <ArrowRightIcon aria-hidden="true" />
+        <PaperIcon name="arrow-right" />
       </button>
       <dialog ref={dialog} className="goal-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} onCancel={dismiss}>
         <div className="goal-layout">
@@ -104,7 +104,7 @@ export default function WeeklyGoalSetup({ weeklyGoal, autoOpen }: { weeklyGoal: 
                 <button type="button" className="btn ghost" onClick={() => { dismiss(); dialog.current?.close(); }}>
                   {weeklyGoal === null ? "Để sau" : "Hủy"}
                 </button>
-                <button type="submit" className="btn">Lưu mục tiêu <ArrowRightIcon aria-hidden="true" /></button>
+                <button type="submit" className="btn">Lưu mục tiêu <PaperIcon name="arrow-right" /></button>
               </div>
               {weeklyGoal !== null && <button className="goal-clear" type="button" onClick={() => save(null)}>Bỏ mục tiêu</button>}
             </div>

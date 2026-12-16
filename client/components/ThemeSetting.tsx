@@ -1,11 +1,11 @@
 "use client";
 
-import { MoonIcon, SunIcon } from "lucide-react";
 import { useState } from "react";
+import PaperIcon from "@/components/PaperIcon";
 
 const OPTIONS = [
-  { value: "light", label: "Sáng", Icon: SunIcon },
-  { value: "dark", label: "Tối", Icon: MoonIcon },
+  { value: "light", label: "Sáng", icon: "sun" },
+  { value: "dark", label: "Tối", icon: "moon" },
 ] as const;
 
 export default function ThemeSetting() {
@@ -23,9 +23,9 @@ export default function ThemeSetting() {
     <div className="theme-section">
       <h3 className="profile-local-heading" id="theme-setting-title">Giao diện</h3>
       <div className="theme-setting" role="radiogroup" aria-labelledby="theme-setting-title">
-        {OPTIONS.map(({ value, label, Icon }) => (
+        {OPTIONS.map(({ value, label, icon }) => (
           <button key={value} type="button" role="radio" aria-checked={theme === value} onClick={() => choose(value)}>
-            <Icon aria-hidden="true" /> {label}
+            <PaperIcon name={icon} /> {label}
           </button>
         ))}
       </div>

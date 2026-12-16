@@ -1,6 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { coursePath } from "@/lib/languages";
+import { useCourse } from "./CourseContext";
+import * as m from "motion/react-m";
+import { earn } from "@/lib/motion";
 import { useState } from "react";
 import { achievementSummary } from "@/lib/achievements";
 import { BadgesSkeleton, StatsSkeleton } from "@/components/CourseSkeleton";
@@ -11,12 +16,14 @@ import StudyHabit from "./StudyHabit";
 
 type Badge = ReturnType<typeof achievementSummary>["badges"][number];
 
+const MotionImage = m.create(Image);
+
 function BadgeGrid({ badges, bestStreak }: { badges: Badge[]; bestStreak: number }) {
   return (
     <ul className="grid badge-grid" role="list">
       {badges.map((badge) => (
         <li className={`card badge${"target" in badge ? " streak-badge" : ""}`} data-earned={badge.earned} key={badge.id}>
-          <Image src={`/badges/${badge.id}.webp`} alt="" width={100} height={100} unoptimized />
+          <MotionImage src={`/badges/${badge.id}.webp`} alt="" width={100} height={100} unoptimized {...(badge.earned ? earn : {})} />
           <h3>{badge.name}</h3>
           <p>{badge.goal}</p>
           <span className="tag">{badge.earned ? "Đã đạt" : "target" in badge ? `${bestStreak}/${badge.target} ngày` : "Chưa đạt"}</span>
@@ -27,6 +34,7 @@ function BadgeGrid({ badges, bestStreak }: { badges: Badge[]; bestStreak: number
 }
 
 export default function ProgressView({ levels }: { levels: Parameters<typeof LevelCards>[0]["levels"] }) {
+  const { code } = useCourse();
   const { resetProgress } = useProgressActions();
   const p = useProgress();
   const ready = useHydrated();
@@ -56,6 +64,7 @@ export default function ProgressView({ levels }: { levels: Parameters<typeof Lev
         <BadgeGrid badges={generalBadges} bestStreak={bestStreak} />
       </section> : <BadgesSkeleton />}
       <section><h2>Tiến độ từng cấp độ</h2><LevelCards levels={levels} /></section>
+      <p><Link href={coursePath(code, "/bat-dau")}>Khảo sát lại trình độ</Link></p>
       <button className="btn danger-outline" type="button" aria-haspopup="dialog" onClick={() => setConfirming(true)}>
         Xoá tiến độ khóa này
       </button>

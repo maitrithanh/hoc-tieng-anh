@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowLeft } from "iconsax-react";
 import type { ReactNode } from "react";
 import Brand from "@/components/Brand";
 import LandingFooter from "@/components/LandingFooter";
+import PaperIcon from "@/components/PaperIcon";
 import "@/app/atlas.css";
 
 export default function InfoPage({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
@@ -10,7 +10,7 @@ export default function InfoPage({ title, lead, children }: { title: string; lea
     <div className="language-landing">
       <header className="atlas-wrap atlas-header info-header">
         <Brand />
-        <Link href="/ngon-ngu" className="info-back"><ArrowLeft aria-hidden="true" size={18} color="currentColor" />Trở lại</Link>
+        <Link href="/ngon-ngu" className="info-back"><PaperIcon name="arrow-left" />Trở lại</Link>
       </header>
       <main className="atlas-wrap atlas-main">
         <article className="info-page">

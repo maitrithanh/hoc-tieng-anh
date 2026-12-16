@@ -1,6 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
+import PaperIcon from "./PaperIcon";
 import * as m from "motion/react-m";
 import Link from "next/link";
 import Mascot, { type MascotPose } from "./Mascot";
@@ -44,7 +45,7 @@ export default function PracticeCard({ tone, pose, title, text, action, href }: 
       <div className="practice-copy"><h3>{title}</h3><p>{text}</p></div>
       <Mascot pose={pose} />
       <span className="practice-action">
-        {action} <m.span aria-hidden="true" variants={arrowVariants}>→</m.span>
+        {action} <m.span variants={arrowVariants}><PaperIcon name="arrow-right" size={16} /></m.span>
       </span>
     </MotionLink>
   );

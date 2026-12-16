@@ -21,7 +21,7 @@
 
 @layer components {
   .field-control {
-    @apply rounded-[var(--control-radius)] border border-solid border-transparent px-3 py-2 text-foreground transition-[background-color,box-shadow];
+    @apply rounded-[var(--control-radius)] border border-solid border-transparent px-3 py-2 text-foreground;
     --field-fill: color-mix(in srgb, var(--sunken) 82%, var(--surface-light));
     min-height: var(--control-size);
     background: var(--field-fill);
@@ -64,12 +64,6 @@
 
 [data-slot="select-content"][data-state="open"] {
   transform-origin: var(--radix-select-content-transform-origin);
-  animation: field-menu-open .16s ease-out;
-}
-
-@keyframes field-menu-open {
-  from { opacity: .5; scale: .98; }
-  to { opacity: 1; scale: 1; }
 }
 
 @media (forced-colors: active) {

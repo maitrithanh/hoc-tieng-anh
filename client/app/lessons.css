@@ -13,6 +13,9 @@
 }
 
 .lesson-heading[data-compact] { --scene-width: clamp(136px, 23vw, 218px); }
+.level-lesson-cover { position: relative; margin-bottom: 12px; }
+.level-lesson-cover img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.level-lesson-cover .num { position: absolute; inset: 8px auto auto 8px; }
 .lesson-heading-copy { position: relative; z-index: 1; }
 .lesson-heading-copy h1 { text-wrap: balance; overflow-wrap: anywhere; }
 .lesson-scene {
@@ -66,18 +69,11 @@
   aspect-ratio: 1;
   background: #efac4e;
   clip-path: polygon(50% 0, 65% 36%, 100% 50%, 65% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
-  animation: lesson-star-pop 0.7s 0.2s ease-out both;
 }
 .lesson-scene-star + .lesson-scene-star {
   inset: auto auto 27% 7%;
   width: clamp(6px, 5%, 13px);
   background: color-mix(in srgb, var(--course-ink) 55%, #ffd187);
-  animation-delay: 0.3s;
-}
-@keyframes lesson-star-pop {
-  0% { opacity: 0; transform: scale(0.25) rotate(-48deg); }
-  65% { opacity: 1; transform: scale(1.18) rotate(12deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0); }
 }
 
 .lesson-hint-row { justify-content: space-between; gap: 6px 10px; }
@@ -85,16 +81,6 @@
 .lesson-hint-row + .answer-row { margin-top: 8px; }
 .lesson-correct { display: inline-flex; align-items: center; gap: 6px; }
 .lesson-celebration { position: relative; display: inline-flex; place-items: center; vertical-align: middle; }
-.lesson-celebration-check {
-  display: grid;
-  place-items: center;
-  width: 21px;
-  height: 21px;
-  border-radius: 50%;
-  background: var(--ok);
-  color: var(--surface);
-  animation: lesson-star-pop .42s ease-out both;
-}
 .lesson-celebration-mascot { width: 64px; height: auto; }
 .lesson-paper-burst { position: absolute; inset: 0; pointer-events: none; }
 .lesson-paper-burst i {
@@ -105,19 +91,6 @@
   opacity: 0;
   border-radius: 1px;
   background: var(--paper-color, #efac4e);
-  animation: lesson-paper-burst 0.8s ease-out both;
-}
-.lesson-paper-burst i:nth-child(1) { --x: -25px; --y: -20px; --turn: -80deg; }
-.lesson-paper-burst i:nth-child(2) { --x: -9px; --y: -28px; --turn: 95deg; --paper-color: #dc7f85; }
-.lesson-paper-burst i:nth-child(3) { --x: 14px; --y: -28px; --turn: -100deg; --paper-color: #64af9c; }
-.lesson-paper-burst i:nth-child(4) { --x: 29px; --y: -17px; --turn: 135deg; }
-.lesson-paper-burst i:nth-child(5) { --x: 26px; --y: 8px; --turn: -130deg; --paper-color: #a197d8; }
-.lesson-paper-burst i:nth-child(6) { --x: -26px; --y: 6px; --turn: 110deg; --paper-color: #64af9c; }
-@keyframes lesson-paper-burst {
-  0% { opacity: 0; transform: translate(0, 0) scale(.2) rotateY(45deg); }
-  22% { opacity: 1; }
-  64% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)) rotateY(65deg); }
 }
 
 @media (max-width: 560px) {
@@ -135,4 +108,20 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lesson-paper-burst { display: none; }
+}
+
+/* Bước Kết quả: đạt hay chưa, và đúng một việc nên làm tiếp. */
+.lesson-result { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(16px, 4vw, 32px); margin-top: 14px; padding: clamp(20px, 4vw, 34px); }
+.lesson-result[data-passed] { background: radial-gradient(ellipse at 0% 0%, var(--primary-light), transparent 62%), var(--surface); }
+.lesson-result-mascot { width: clamp(96px, 20vw, 168px); height: auto; }
+.lesson-result-body { display: grid; gap: 10px; justify-items: start; }
+.lesson-result-body h2 { margin: 0; }
+.lesson-result-body p { margin: 0; color: var(--muted); line-height: 1.55; max-width: 52ch; }
+.lesson-result-body p b { color: var(--fg); }
+.lesson-result-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0; padding: 0; list-style: none; font-weight: 700; }
+.lesson-result-checks li { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 560px) {
+  .lesson-result { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .lesson-result-body { justify-items: center; }
+  .lesson-result-body .button-row { width: 100%; }
 }

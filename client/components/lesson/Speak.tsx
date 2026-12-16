@@ -2,6 +2,7 @@
 
 import { useCourse } from "@/components/CourseContext";
 import { useState } from "react";
+import PaperIcon from "@/components/PaperIcon";
 import SayButton from "@/components/SayButton";
 import { useProgressActions, useHydrated } from "@/lib/store";
 import { similarity, speakerless } from "@/lib/text";
@@ -79,8 +80,8 @@ function Sentence({ line, supported }: { line: string; supported: boolean }) {
     <div className="card">
       <b>{line}</b>
       <div className="row button-row">
-        <SayButton text={line} label="🔊 Mẫu" rate={0.85} />
-        <button type="button" className="btn" disabled={!supported || listening} onClick={record}>🎤 Đọc</button>
+        <SayButton text={line} label="Mẫu" icon="volume" rate={0.85} />
+        <button type="button" className="btn" disabled={!supported || listening} onClick={record}><PaperIcon name="microphone" /> Đọc</button>
       </div>
       <p role="status">
         {message}

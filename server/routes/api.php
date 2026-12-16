@@ -9,9 +9,15 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
-Route::get('courses', ListCoursesController::class);
+// Nội dung công khai, giống nhau cho mọi người: cho trình duyệt/CDN giữ bản sao và kiểm tra lại bằng ETag.
+// Không dùng phiên để phản hồi không kèm Set-Cookie, nếu không CDN không được phép lưu.
+Route::withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+    ->middleware('cache.headers:public;max_age=60;s_maxage=600;stale_while_revalidate=86400;etag')
+    ->group(function (): void {
+        Route::get('courses', ListCoursesController::class);
+        Route::get('courses/{course}/outline', [CourseContentController::class, 'outline'])->middleware('throttle:course-content');
+    });
 Route::prefix('courses/{course}')->controller(CourseContentController::class)->middleware('throttle:course-content')->group(function (): void {
-    Route::get('outline', 'outline');
     Route::middleware('cache.headers:no_store;private')->group(function (): void {
         Route::get('daily-word', 'dailyWord');
         Route::get('lessons/{level}/{lesson}', 'lesson')->where('lesson', '[1-9][0-9]{0,4}');

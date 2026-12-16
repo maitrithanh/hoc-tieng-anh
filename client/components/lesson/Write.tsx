@@ -1,6 +1,6 @@
 "use client";
 
-import { Volume2Icon } from "lucide-react";
+import PaperIcon from "@/components/PaperIcon";
 import { useCourse } from "@/components/CourseContext";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,7 +15,7 @@ import LessonCelebration from "./LessonCelebration";
 export default function Write({ w, p, id }: Pick<Lesson, "w" | "p"> & { id: string }) {
   const { name, locale } = useCourse();
   const { update } = useProgressActions();
-  const text = useProgress().writing[id] ?? "";
+  const text = useProgress((p) => p.writing[id]) ?? "";
   const count = Array.from(new Intl.Segmenter(locale, { granularity: "word" }).segment(text)).filter((part) => part.isWordLike).length;
 
   return (
@@ -63,7 +63,7 @@ export function Translate({ vi, answers, audioHint }: { vi: string; answers: str
         <div className="row lesson-hint-row">
           <b>{vi}</b>
           <button type="button" className="btn ghost" aria-label={`Nghe gợi ý cho ${vi}`} onClick={() => speak(answers[0], 0.85, locale)}>
-            <Volume2Icon size={16} aria-hidden="true" /> Nghe gợi ý
+            <PaperIcon name="volume" size={16} /> Nghe gợi ý
           </button>
         </div>
       ) : <p><b>{vi}</b></p>}

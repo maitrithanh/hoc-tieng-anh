@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRightIcon, CheckIcon, ChevronDownIcon, PlusIcon, XIcon } from "lucide-react";
+import PaperIcon from "@/components/PaperIcon";
 import { useEffect, useRef, useState } from "react";
-import { ACCOUNT_SESSION_CHANGED, accountAvatarUrl, getAccount, logoutAccount, type Account, type AccountMode } from "@/lib/account";
+import { accountAvatarUrl, logoutAccount, type Account, type AccountMode } from "@/lib/account";
+import { useAccount } from "@/lib/use-account";
 import { currentProgressKey, listProfiles, selectProfile } from "@/lib/profiles";
 import { coursePath, findLanguage, readLearning, CHOOSE_LANGUAGE_PATH, type LanguageCode } from "@/lib/languages";
 import { useHydrated } from "@/lib/store";
@@ -26,7 +27,7 @@ function AccountSummary({ course, name, avatar, loading }: { course: string; nam
           <Skeleton style={{ width: 72, height: 12, marginBottom: 5 }} />
           <Skeleton style={{ width: 52, height: 10 }} />
         </span>
-        <ChevronDownIcon className="account-chevron" aria-hidden="true" />
+        <PaperIcon name="chevron-down" className="account-chevron" />
       </>
     );
   }
@@ -37,7 +38,7 @@ function AccountSummary({ course, name, avatar, loading }: { course: string; nam
         <span className="account-label">{name ?? "Tài khoản"}</span>
         <span className="account-course">{course}</span>
       </span>
-      <ChevronDownIcon className="account-chevron" aria-hidden="true" />
+      <PaperIcon name="chevron-down" className="account-chevron" />
     </>
   );
 }
@@ -50,32 +51,12 @@ function AccountMenu() {
   const [learning, setLearning] = useState(readLearning);
   const [currentKey] = useState(currentProgressKey);
   const [error, setError] = useState("");
-  const [account, setAccount] = useState<Account | null>();
+  const { account, setAccount } = useAccount();
   const [mode, setMode] = useState<AccountMode>();
   const [accountError, setAccountError] = useState("");
   const [leaving, setLeaving] = useState(false);
   const current = profiles.find((profile) => profile.key === currentKey);
   const avatar = account ? accountAvatarUrl(account.avatar_url) : undefined;
-
-  useEffect(() => {
-    let controller: AbortController;
-    function refresh() {
-      controller?.abort();
-      const current = new AbortController();
-      controller = current;
-      getAccount(current.signal).then((loaded) => {
-        if (!current.signal.aborted) setAccount(loaded);
-      }).catch(() => {
-        if (!current.signal.aborted) setAccount((previous) => previous ?? null);
-      });
-    }
-    refresh();
-    window.addEventListener(ACCOUNT_SESSION_CHANGED, refresh);
-    return () => {
-      controller?.abort();
-      window.removeEventListener(ACCOUNT_SESSION_CHANGED, refresh);
-    };
-  }, []);
 
   useEffect(() => {
     function restore() {
@@ -144,7 +125,7 @@ function AccountMenu() {
       >
         <header className="profile-heading">
           <h2 id="profile-title" ref={heading} tabIndex={-1}>Tài khoản</h2>
-          <button type="button" className="btn ghost icon-button profile-close" aria-label="Đóng menu tài khoản" onClick={() => dialog.current?.close()}><XIcon aria-hidden="true" /></button>
+          <button type="button" className="btn ghost icon-button profile-close" aria-label="Đóng menu tài khoản" onClick={() => dialog.current?.close()}><PaperIcon name="close" /></button>
         </header>
         <div className="profile-body">
           <div className="profile-group">
@@ -176,14 +157,14 @@ function AccountMenu() {
                     <Link className="profile-language" href={coursePath(language.code as LanguageCode)} aria-current={active ? "true" : undefined} onNavigate={() => dialog.current?.close()}>
                       <span className="profile-course-art" aria-hidden="true"><Mascot pose="reading" variant={language.code as LanguageCode} /></span>
                       <span className="profile-course-info"><strong>{language.name}</strong><span>{language.range}</span></span>
-                      {active ? <span className="profile-language-state"><CheckIcon aria-hidden="true" /> Đang học</span> : <span className="profile-language-state">Chuyển <ArrowRightIcon aria-hidden="true" /></span>}
+                      {active ? <span className="profile-language-state"><PaperIcon name="check" /> Đang học</span> : <span className="profile-language-state">Chuyển <PaperIcon name="arrow-right" /></span>}
                     </Link>
                   </li>
                 );
               })}
             </ul>
             <Link href={CHOOSE_LANGUAGE_PATH} className="profile-add-language" onNavigate={() => dialog.current?.close()}>
-              <span aria-hidden="true"><PlusIcon /></span> Học thêm ngôn ngữ
+              <span aria-hidden="true"><PaperIcon name="plus" /></span> Học thêm ngôn ngữ
             </Link>
           </div>
             <ThemeSetting />
@@ -196,7 +177,7 @@ function AccountMenu() {
                   <li key={key}>
                     <button type="button" className="profile-option" disabled={key === currentKey} onClick={() => changeProfile(key)}>
                       <span>{label}</span>
-                      {key === currentKey ? <small>Đang dùng</small> : <span aria-hidden="true">→</span>}
+                      {key === currentKey ? <small>Đang dùng</small> : <PaperIcon name="arrow-right" />}
                     </button>
                   </li>
                 ))}

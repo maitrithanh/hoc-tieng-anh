@@ -18,8 +18,8 @@ export default function Listen({ d, level, lesson }: { d: string[]; level: strin
         <h3>1. Nghe và trả lời</h3>
         <p>Nghe 1–2 lần trước khi xem lời thoại.</p>
         <div className="row button-row">
-          <SayButton text={lines.join(" ")} label="▶ Nghe" />
-          <SayButton text={lines.join(" ")} label="🐢 Nghe chậm" rate={0.7} />
+          <SayButton text={lines.join(" ")} label="Nghe" icon="play" />
+          <SayButton text={lines.join(" ")} label="Nghe chậm" icon="turtle" rate={0.7} />
         </div>
         <details>
           <summary>Xem lời thoại</summary>
@@ -51,7 +51,7 @@ function Dictation({ answer, number }: { answer: string; number: number }) {
         studied();
       }}
     >
-      <div className="row"><SayButton text={answer} label={`🔊 Câu ${number}`} rate={0.8} /></div>
+      <div className="row"><SayButton text={answer} label={`Câu ${number}`} icon="volume" rate={0.8} /></div>
       <div className="row answer-row">
         <Input type="text" aria-label={`Câu ${number}`} placeholder={`Nhập câu ${languageNameInSentence(name)} bạn nghe được…`} autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} />
         <button className="btn">Kiểm tra</button>

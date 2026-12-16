@@ -1,6 +1,6 @@
 "use client";
 
-import { TriangleAlertIcon } from "lucide-react";
+import PaperIcon from "@/components/PaperIcon";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 type Props = {
@@ -36,7 +36,7 @@ export default function ConfirmDialog({ open, title, confirmText, children, onCo
         onDismiss();
       }}
       onClick={(event) => { if (event.target === event.currentTarget) onDismiss(); }}>
-      <div className="confirm-icon" aria-hidden="true" data-tone={tone}>{icon ?? <TriangleAlertIcon />}</div>
+      <div className="confirm-icon" aria-hidden="true" data-tone={tone}>{icon ?? <PaperIcon name="warning" />}</div>
       <h2 id={`${id}-title`}>{title}</h2>
       <div className="confirm-body" id={`${id}-body`}>{children}</div>
       <div className="confirm-actions">

@@ -150,7 +150,7 @@ body:has(.entry-dialog[open]) { overflow: hidden; }
   border-radius: var(--control-radius);
   background: transparent;
   color: var(--muted);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .account-password-toggle svg,.account-photo-action svg { width: 16px; height: 16px; }
@@ -202,7 +202,7 @@ body:has(.entry-dialog[open]) { overflow: hidden; }
   color: var(--primary);
   font: inherit;
   font-weight: 800;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .account-photo-action {
@@ -212,7 +212,6 @@ body:has(.entry-dialog[open]) { overflow: hidden; }
   background: color-mix(in srgb, var(--primary) 14%, var(--surface));
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--primary) 40%, transparent);
   font-size: .82rem;
-  transition: background-color .16s ease;
 }
 .account-photo-action:hover { background: color-mix(in srgb, var(--primary) 24%, var(--surface)); }
 .account-switch button:hover { text-decoration: underline; }
@@ -316,15 +315,6 @@ body:has(.entry-dialog[open]) { overflow: hidden; }
 .course-sign-in > div { width: 100%; }
 .course-sign-in .button-row { grid-auto-flow: row; width: 100%; gap: 14px; margin-top: 22px; padding-bottom: 4px; }
 .course-sign-in .button-row .btn { width: 100%; justify-content: center; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .entry-dialog[open] { animation: entry-dialog-in .26s cubic-bezier(.2,.7,.3,1); }
-  .placement-art-badges { animation: entry-dialog-in .42s cubic-bezier(.2,.7,.3,1) .08s backwards; }
-}
-
-@keyframes entry-dialog-in {
-  from { opacity: .55; transform: translateY(12px) scale(.98); }
-}
 
 @media (max-width: 680px), (hover: none) and (pointer: coarse) {
   .entry-dialog {

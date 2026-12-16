@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRightIcon, Clock3Icon, ListChecksIcon } from "lucide-react";
+import PaperIcon from "@/components/PaperIcon";
 import { getCourseOutline, requireLanguage } from "@/lib/course-page";
 import { coursePath, levelLabel } from "@/lib/languages";
 import Link from "next/link";
@@ -26,10 +26,10 @@ export default async function Exams({ params }: { params: Promise<{ language: st
             <h2 id="exam-feature-title">Đánh giá trình độ tiếng Anh</h2>
             <p>Nhận huy hiệu A1–C2 và gợi ý cấp độ để bắt đầu học.</p>
             <div className="exam-facts">
-              <span><ListChecksIcon size={16} aria-hidden="true" />{levels.length * 4} câu</span>
-              <span><Clock3Icon size={16} aria-hidden="true" />12 phút</span>
+              <span><PaperIcon name="checklist" size={16} />{levels.length * 4} câu</span>
+              <span><PaperIcon name="clock" size={16} />12 phút</span>
             </div>
-            <Link className="btn" href={coursePath(language.code, "/bai-thi/xep-lop")}>Xem bài đánh giá <ArrowRightIcon size={17} aria-hidden="true" /></Link>
+            <Link className="btn" href={coursePath(language.code, "/bai-thi/xep-lop")}>Xem bài đánh giá <PaperIcon name="arrow-right" size={17} /></Link>
           </div>
           <div className="exam-feature-badges" aria-hidden="true">
             <ExamBadge level="a1" size={103} />
@@ -44,7 +44,7 @@ export default async function Exams({ params }: { params: Promise<{ language: st
           <Link className="card exam-catalog-card" href={coursePath(language.code, `/bai-thi/${l.id}`)} key={l.id}>
             <span aria-hidden="true"><ExamBadge level={l.id} size={92} /></span>
             <div><h3>Thi {levelLabel(l.id)}</h3><p>{l.examCount} câu · 15 phút</p><BestScore level={l.id} /></div>
-            <span className="exam-catalog-go" aria-hidden="true"><ArrowRightIcon size={16} /></span>
+            <span className="exam-catalog-go" aria-hidden="true"><PaperIcon name="arrow-right" size={16} /></span>
           </Link>
         ))}
       </div>

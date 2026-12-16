@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
+import { pop } from "@/lib/motion";
 import Mascot, { type MascotPose } from "@/components/Mascot";
 
 export default function LessonScene({ src, pose }: { src: string; pose: MascotPose }) {
@@ -11,8 +12,8 @@ export default function LessonScene({ src, pose }: { src: string; pose: MascotPo
   return (
     <div className="lesson-scene" aria-hidden="true">
       <div className="lesson-scene-glow" />
-      <span className="lesson-scene-star" />
-      <span className="lesson-scene-star" />
+      <m.span className="lesson-scene-star" {...pop(0.2)} />
+      <m.span className="lesson-scene-star" {...pop(0.3)} />
       <m.div
         className="lesson-scene-picture"
         initial={false}
