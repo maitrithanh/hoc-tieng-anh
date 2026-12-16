@@ -27,7 +27,7 @@ type Props = { words: LevelWord[]; levels: string[]; cards?: boolean };
 const allLevels = "all";
 
 export default function VocabBrowser({ words, levels, cards }: Props) {
-  const { code, name, locale } = useCourse();
+  const { code, name } = useCourse();
   const [level, setLevel] = useState("");
   const [query, setQuery] = useState("");
   const hydrated = useHydrated();

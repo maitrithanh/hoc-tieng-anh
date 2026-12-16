@@ -33,7 +33,9 @@ export default function ExamResults({ id, levels, attempt, result, answers, onRe
   const title = placementExam
     ? (reached < 0 ? `Bắt đầu từ ${levelLabel(suggested)}` : `Trình độ ước tính ${levelLabel(badge)}`)
     : `${percent >= 70 ? "Đạt" : "Chưa đạt"} ${levelLabel(id)}`;
-  const next = placementExam ? suggested : id;
+  const passed = !placementExam && percent >= 70;
+  const upLevel = passed ? levels[levels.indexOf(id) + 1] : undefined;
+  const next = placementExam ? suggested : upLevel ?? id;
   const reviewedQuestions = attempt.questions.flatMap((item, i) => review === "missed" && marks[i] ? [] : [{ item, i }]);
 
   return (
@@ -45,7 +47,8 @@ export default function ExamResults({ id, levels, attempt, result, answers, onRe
           <p className="exam-result-score"><strong>{score}/{marks.length}</strong> câu đúng <span>· {percent}%</span></p>
           <p>{placementExam ? "Kết quả dùng để tham khảo khi chọn cấp độ học." : "Mốc đạt của bài thi là 70%."}</p>
           <div className="exam-result-actions">
-            <Link href={coursePath(code, `/cap-do/${next}`)} className="btn">{placementExam ? `Học ${levelLabel(next)}` : `Ôn lại ${levelLabel(id)}`}<PaperIcon name="arrow-right" size={17} /></Link>
+            <Link href={coursePath(code, `/cap-do/${next}`)} className="btn">{placementExam || upLevel ? `Học ${levelLabel(next)}` : `Ôn lại ${levelLabel(id)}`}<PaperIcon name="arrow-right" size={17} /></Link>
+            {upLevel && <Link href={coursePath(code, `/cap-do/${id}`)} className="btn ghost">Ôn lại {levelLabel(id)}</Link>}
             <button className="btn ghost" type="button" onClick={onRetry}><PaperIcon name="restart" size={16} /> Làm lại</button>
           </div>
         </div>

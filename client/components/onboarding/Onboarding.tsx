@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCourse } from "@/components/CourseContext";
+import { useAccount } from "@/lib/use-account";
 import ExamBadge, { hasLevelBadge } from "@/components/exam/ExamBadge";
 import Lottie from "@/components/Lottie";
 import FlowStages from "@/components/flow/FlowStages";
@@ -83,6 +84,7 @@ export default function Onboarding({ levels }: { levels: Level[] }) {
   const course = useCourse();
   const router = useRouter();
   const { update, flush } = useProgressActions();
+  const { account } = useAccount();
   const [screen, setScreen] = useState(0);
   const [answers, setAnswers] = useState<Partial<Survey>>({});
   const [start, setStart] = useState<Level>();
@@ -157,6 +159,9 @@ export default function Onboarding({ levels }: { levels: Level[] }) {
                   : `Dựa trên câu trả lời của bạn, ta bỏ qua phần quá dễ và vào thẳng ${levelLabel(recommended.id)}.`}
                 {canExam && examFirst && " Làm bài xếp lớp để có kết quả chính xác hơn."}
               </p>
+              {account === null && (recommended !== lowest || canExam) && (
+                <p className="onb-note">Bạn cần đăng nhập để học từ bài thứ hai trở đi{canExam && " và làm bài xếp lớp"}. Khách vẫn học thử được bài đầu của mỗi khóa.</p>
+              )}
               <div className="onb-actions">
                 {canExam && examFirst && examButton}
                 <button type="button" className={canExam && examFirst ? "btn ghost" : "btn"} onClick={() => begin(recommended)}>

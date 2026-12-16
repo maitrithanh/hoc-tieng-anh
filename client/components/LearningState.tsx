@@ -13,6 +13,7 @@ function useLearned(code: LanguageCode) {
   const [learned, setLearned] = useState<number | null>(null);
   useEffect(() => {
     if (!readLearning().includes(code)) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc localStorage chỉ có ở trình duyệt
     setLearned(Object.values(readProgress(code).done).filter(Boolean).length);
   }, [code]);
   return learned;

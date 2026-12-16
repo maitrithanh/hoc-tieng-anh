@@ -69,7 +69,7 @@ export default async function LessonPage({ params }: Props) {
         </div>
         {art ? <LessonScene key={art} src={art} pose={pose} /> : <Mascot pose={pose} />}
       </header>
-      <LessonFlow current={step.key} hrefs={hrefs} labels={lesson.practice ? { grammar: "Thực hành" } : undefined} />
+      <LessonFlow id={lessonKey(level.id, lesson.id)} current={step.key} hrefs={hrefs} labels={lesson.practice ? { grammar: "Thực hành" } : undefined} />
       {step.key === "result"
         ? <LessonResult id={lessonKey(level.id, lesson.id)} title={lesson.t} next={next} testHref={hrefs.test} reviewHref={hrefs.grammar} />
         : (

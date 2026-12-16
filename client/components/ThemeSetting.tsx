@@ -13,6 +13,7 @@ export default function ThemeSetting() {
 
   function choose(value: string) {
     setTheme(value);
+    // eslint-disable-next-line react-hooks/immutability -- đặt theme lên <html> là việc cố ý
     document.documentElement.dataset.theme = value;
     try {
       localStorage.setItem("lentrinh-theme", value);
