@@ -5,7 +5,8 @@ import { rise, unfold, unfoldOnView } from "@/lib/motion";
 import { CourseLinkLoading } from "./AtlasCatalog";
 import { LearningAction, LearningBadge } from "./LearningState";
 import Mascot from "./Mascot";
-import { MotionA, MotionDiv, MotionH1, MotionLi, MotionLink, MotionP } from "./motion";
+import CourseEntryLink from "./CourseEntryLink";
+import { MotionA, MotionDiv, MotionH1, MotionLi, MotionP } from "./motion";
 import PaperIcon from "./PaperIcon";
 
 export function AtlasHero() {
@@ -39,7 +40,8 @@ export function AtlasHero() {
 export function LanguageCard({ language, index }: { language: Language; index: number }) {
   return (
     <MotionLi className="atlas-slot" {...unfoldOnView(index)}>
-      <MotionLink
+      <CourseEntryLink
+        code={language.code}
         whileHover={{ y: -5, rotate: -0.35 }}
         whileTap={{ scale: 0.985 }}
         whileFocus={{ y: -3 }}
@@ -74,7 +76,7 @@ export function LanguageCard({ language, index }: { language: Language; index: n
         </div>
         <LearningBadge code={language.code} />
         <CourseLinkLoading />
-      </MotionLink>
+      </CourseEntryLink>
     </MotionLi>
   );
 }

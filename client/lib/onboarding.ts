@@ -4,7 +4,7 @@ export const EXPERIENCES = ["never", "few", "basic", "fluent"] as const;
 export const GOALS = ["travel", "work", "exam", "fun"] as const;
 export const MINUTES = [5, 10, 20, 30] as const;
 
-export type Survey = { experience: (typeof EXPERIENCES)[number]; goal: (typeof GOALS)[number]; minutes: (typeof MINUTES)[number] };
+export type Survey = { experience: (typeof EXPERIENCES)[number]; goals: (typeof GOALS)[number][]; minutes: (typeof MINUTES)[number] };
 
 /** Số cấp cần nhảy lên so với cấp thấp nhất theo mức tự đánh giá; bị chặn bởi số cấp thật của khóa. ponytail: đoán thô, bài xếp lớp mới là phép đo chính xác. */
 const LEVELS_ABOVE_START = { never: 0, few: 0, basic: 1, fluent: 3 } as const;

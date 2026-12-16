@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { ScreenSkeleton } from "@/components/CourseSkeleton";
 import { getAccount } from "@/lib/account";
-import { CHOOSE_LANGUAGE_PATH, coursePath, findLanguage, LANGUAGE_STORAGE_KEY } from "@/lib/languages";
+import { entryPath } from "@/lib/course-entry";
+import { CHOOSE_LANGUAGE_PATH, findLanguage, LANGUAGE_STORAGE_KEY } from "@/lib/languages";
 
 // Không có trang chủ riêng: vào thẳng khóa đã chọn (tài khoản trước, rồi đến trình duyệt), chưa chọn thì mới hỏi.
 export default function Home() {
@@ -21,10 +22,11 @@ export default function Home() {
     };
     getAccount(controller.signal)
       .catch(() => null)
-      .then((account) => {
+      .then(async (account) => {
         if (controller.signal.aborted) return;
         const language = findLanguage(account?.language ?? remembered() ?? "");
-        router.replace(language ? coursePath(language.code) : CHOOSE_LANGUAGE_PATH);
+        const path = language ? await entryPath(language.code, controller.signal) : CHOOSE_LANGUAGE_PATH;
+        if (!controller.signal.aborted) router.replace(path);
       });
     return () => controller.abort();
   }, [router]);

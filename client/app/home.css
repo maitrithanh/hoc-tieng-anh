@@ -268,3 +268,6 @@ body:has(.home) { overflow-x: clip; }
 .study-grid[data-current="2"] > .study-next,
 .study-grid[data-current="1"] > .study-word,
 .study-grid[data-current="3"] > .study-habit { box-shadow: 0 0 0 3px var(--primary), 0 14px 30px -16px var(--shade); }
+
+/* Màn che trong lúc kiểm tra người học mới, tránh chớp trang chủ trước khi chuyển sang /bat-dau. */
+.onb-gate { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--bg); }

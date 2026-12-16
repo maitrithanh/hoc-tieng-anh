@@ -1,10 +1,12 @@
 "use client";
 
 import * as m from "motion/react-m";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCourse } from "@/components/CourseContext";
+import ExamBadge, { hasLevelBadge } from "@/components/exam/ExamBadge";
 import FlowStages from "@/components/flow/FlowStages";
 import Mascot from "@/components/Mascot";
 import PaperIcon from "@/components/PaperIcon";
@@ -23,7 +25,7 @@ const EXPERIENCE: Choice<Survey["experience"]>[] = [
   { value: "basic", title: "Giao tiếp cơ bản", hint: "Hỏi đáp, kể chuyện đơn giản", icon: "speak" },
   { value: "fluent", title: "Khá tự tin", hint: "Đọc, viết, trò chuyện khá thoải mái", icon: "goal-trophy" },
 ];
-const GOAL: Choice<Survey["goal"]>[] = [
+const GOAL: Choice<Survey["goals"][number]>[] = [
   { value: "travel", title: "Đi du lịch", hint: "Hỏi đường, gọi món, giao tiếp nhanh", icon: "listen" },
   { value: "work", title: "Công việc", hint: "Email, họp hành, trao đổi chuyên môn", icon: "write" },
   { value: "exam", title: "Thi cử", hint: "Ôn chắc ngữ pháp và từ vựng", icon: "test" },
@@ -37,16 +39,40 @@ const STAGES = ["Khảo sát", "Trình độ", "Kế hoạch"];
 // 0-2: ba câu khảo sát, 3: trình độ đề xuất, 4: xác nhận kế hoạch.
 const stageOf = (screen: number) => Math.max(screen - 2, 0);
 
-function Choices<T extends string | number>({ label, items, value, onPick }: { label: string; items: Choice<T>[]; value?: T; onPick: (value: T) => void }) {
+function Choices<T extends string | number>({ label, items, value, onPick }: { label: string; items: Choice<T>[]; value?: T | T[]; onPick: (value: T) => void }) {
+  const multi = Array.isArray(value);
+  const checked = (item: T) => multi ? value.includes(item) : value === item;
   return (
-    <div className="onb-choices" role="radiogroup" aria-label={label}>
+    <div className="onb-choices" role={multi ? "group" : "radiogroup"} aria-label={label}>
       {items.map((item) => (
-        <m.button key={item.value} type="button" role="radio" aria-checked={value === item.value} className="onb-choice"
+        <m.button key={item.value} type="button" role={multi ? "checkbox" : "radio"} aria-checked={checked(item.value)} className="onb-choice"
           whileHover={{ y: -3 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.16 }} onClick={() => onPick(item.value)}>
-          <StudyIcon name={item.icon} size={44} />
+          <StudyIcon name={item.icon} size={56} />
           <span><strong>{item.title}</strong><small>{item.hint}</small></span>
         </m.button>
       ))}
+    </div>
+  );
+}
+
+/** Huy hiệu cấp độ lơ lửng trên nền phát sáng; cấp không có huy hiệu thì dùng mascot. */
+function LevelHero({ id, pose }: { id: string; pose: "journey" | "celebrating" }) {
+  return (
+    <m.div className="onb-mascot onb-hero" animate={{ y: [0, -8, 0] }} transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}>
+      {hasLevelBadge(id) ? <ExamBadge level={id} size={256} /> : <Mascot pose={pose} />}
+    </m.div>
+  );
+}
+
+function PlanHero({ id }: { id: string }) {
+  return (
+    <div className="onb-hero" aria-hidden="true">
+      {hasLevelBadge(id) ? (
+        <div className="onb-badge-illustration">
+          <ExamBadge level={id} size={192} />
+          <Image src="/art/onboarding-swallow.webp" width={512} height={512} alt="" unoptimized />
+        </div>
+      ) : <Image src="/art/onboarding-plan.webp" width={512} height={512} alt="" unoptimized />}
     </div>
   );
 }
@@ -76,7 +102,7 @@ export default function Onboarding({ levels }: { levels: Level[] }) {
     }));
     flush(); // thông tin bắt buộc phải lưu: lên máy chủ ngay khi đã đăng nhập
   }
-  const survey = (): Survey | null => answers.experience && answers.goal && answers.minutes ? answers as Survey : null;
+  const survey = (): Survey | null => answers.experience && answers.goals?.length && answers.minutes ? answers as Survey : null;
 
   if (!lowest) return null;
   const chosen = start ?? recommended;
@@ -89,7 +115,7 @@ export default function Onboarding({ levels }: { levels: Level[] }) {
       router.push(href("/bai-thi/xep-lop"));
     }}>Làm bài xếp lớp (≈12 phút) để chính xác hơn <PaperIcon name="arrow-right" /></button>
   );
-  const goal = GOAL.find((item) => item.value === answers.goal);
+  const goals = GOAL.filter((item) => answers.goals?.includes(item.value)).map((item) => item.title).join(", ");
   const level = (item: Level) => `${levelLabel(item.id)} · ${item.name}`;
 
   return (
@@ -109,8 +135,9 @@ export default function Onboarding({ levels }: { levels: Level[] }) {
             <Choices label="Trình độ hiện tại" items={EXPERIENCE} value={answers.experience} onPick={(experience) => answer({ experience })} />
           </>}
           {screen === 1 && <>
-            <h2>Bạn học {language} để làm gì?</h2>
-            <Choices label="Mục tiêu học" items={GOAL} value={answers.goal} onPick={(goal) => answer({ goal })} />
+            <h2>Bạn học {language} để làm gì? <small className="onb-multi">Chọn được nhiều</small></h2>
+            <Choices label="Mục tiêu học (chọn được nhiều)" items={GOAL} value={answers.goals ?? []}
+              onPick={(goal) => setAnswers((p) => ({ ...p, goals: p.goals?.includes(goal) ? p.goals.filter((g) => g !== goal) : [...(p.goals ?? []), goal] }))} />
           </>}
           {screen === 2 && <>
             <h2>Mỗi ngày bạn dành được bao lâu?</h2>
@@ -118,7 +145,7 @@ export default function Onboarding({ levels }: { levels: Level[] }) {
           </>}
 
           {screen === 3 && <div className="onb-result">
-            <Mascot className="onb-mascot" pose={recommended === lowest ? "journey" : "celebrating"} />
+            <LevelHero id={recommended.id} pose={recommended === lowest ? "journey" : "celebrating"} />
             <div>
               <p className="onb-label">Cấp đề xuất</p>
               <p className="onb-level">{level(recommended)}</p>
@@ -131,20 +158,19 @@ export default function Onboarding({ levels }: { levels: Level[] }) {
               <div className="onb-actions">
                 {canExam && examFirst && examButton}
                 <button type="button" className={canExam && examFirst ? "btn ghost" : "btn"} onClick={() => begin(recommended)}>
-                  {recommended === lowest ? "Bắt đầu từ đầu (Newbie)" : `Bắt đầu từ ${levelLabel(recommended.id)}`}
+                  Bắt đầu từ {levelLabel(recommended.id)}
                 </button>
                 {canExam && !examFirst && examButton}
-                {recommended !== lowest && <button type="button" className="btn ghost" onClick={() => begin(lowest)}>Bắt đầu từ đầu (Newbie)</button>}
               </div>
             </div>
           </div>}
 
           {screen === 4 && <div className="onb-result">
-            <Mascot className="onb-mascot" pose="celebrating" />
+            {course.code === "en" ? <PlanHero id={chosen.id} /> : <LevelHero id={chosen.id} pose="celebrating" />}
             <div>
               <ul className="onb-plan" aria-label="Kế hoạch học">
                 <li><span>Bắt đầu từ</span><strong>{level(chosen)}</strong></li>
-                {goal && <li><span>Mục tiêu</span><strong>{goal.title}</strong></li>}
+                {goals && <li><span>Mục tiêu</span><strong>{goals}</strong></li>}
                 {answers.minutes && <li><span>Nhịp học</span><strong>{answers.minutes} phút/ngày · {WEEKLY_DAYS[answers.minutes]} ngày/tuần</strong></li>}
                 {chosen.first && <li><span>Bài đầu tiên</span><strong>{chosen.first.title}</strong></li>}
               </ul>
@@ -155,16 +181,16 @@ export default function Onboarding({ levels }: { levels: Level[] }) {
             </div>
           </div>}
         </m.div>
-      </div>
-
-      <div className="onb-foot">
-        {screen > 0
-          ? <button type="button" className="btn ghost" onClick={() => setScreen(screen - 1)}><PaperIcon name="arrow-left" /> Quay lại</button>
-          : <Link className="btn ghost" href="/ngon-ngu"><PaperIcon name="arrow-left" /> Đổi ngôn ngữ</Link>}
-        {screen < 4 && <button type="button" className="onb-skip" onClick={() => {
-          save(lowest, null);
-          router.push(href(""));
-        }}>Bỏ qua, bắt đầu từ đầu (Newbie)</button>}
+        <div className="onb-foot">
+          {screen > 0
+            ? <button type="button" className="btn ghost" onClick={() => setScreen(screen - 1)}><PaperIcon name="arrow-left" /> Quay lại</button>
+            : <Link className="btn ghost" href="/ngon-ngu"><PaperIcon name="arrow-left" /> Đổi ngôn ngữ</Link>}
+          {screen < 4 && <button type="button" className="onb-skip" onClick={() => {
+            save(lowest, null);
+            router.push(href(""));
+          }}>Bỏ qua, bắt đầu từ đầu ({levelLabel(lowest.id)})</button>}
+          {screen === 1 && <button type="button" className="btn onb-primary" disabled={!answers.goals?.length} onClick={() => setScreen(2)}>Tiếp tục <PaperIcon name="arrow-right" /></button>}
+        </div>
       </div>
     </section>
   );

@@ -38,7 +38,9 @@ final class ProgressController extends ApiController
             'onboarded' => ['boolean'],
             'survey' => ['nullable', 'array'],
             'survey.experience' => ['required_with:survey', 'string', Rule::in(['never', 'few', 'basic', 'fluent'])],
-            'survey.goal' => ['required_with:survey', 'string', Rule::in(['travel', 'work', 'exam', 'fun'])],
+            'survey.goal' => ['nullable', 'string', Rule::in(['travel', 'work', 'exam', 'fun'])], // bản cũ: một mục tiêu
+            'survey.goals' => ['nullable', 'array', 'max:4'],
+            'survey.goals.*' => ['string', Rule::in(['travel', 'work', 'exam', 'fun'])],
             'survey.minutes' => ['required_with:survey', 'integer', Rule::in([5, 10, 20, 30])],
         ]);
         validator(['language' => $language], ['language' => [Rule::exists('languages', 'code')]])->validate();
