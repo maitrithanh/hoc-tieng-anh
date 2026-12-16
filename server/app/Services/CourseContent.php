@@ -12,7 +12,7 @@ final class CourseContent
     public function course(string $slug): object
     {
         $course = DB::table('courses')->where('slug', $slug)->first();
-        abort_if($course === null, 404);
+        abort_if($course === null || ! $course->is_enabled, 404);
 
         return $course;
     }

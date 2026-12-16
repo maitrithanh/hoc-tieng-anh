@@ -4,7 +4,7 @@ import Brand from "@/components/Brand";
 import LandingFooter from "@/components/LandingFooter";
 import ReviewMarquee from "@/components/ReviewMarquee";
 import { AtlasHero, LanguageCard } from "@/components/LanguageAtlas";
-import { LANGUAGES } from "@/lib/languages";
+import { listLanguages } from "@/lib/course-page";
 import { REVIEWS } from "@/lib/reviews";
 import "../atlas.css";
 
@@ -16,15 +16,16 @@ const FAQ = [
   ["Luyện nói cần gì?", "Micro và trình duyệt hỗ trợ nhận giọng nói, ví dụ Chrome hoặc Edge. Phần nghe phát âm dùng giọng đọc có sẵn của trình duyệt."],
 ] as const;
 
-export default function ChooseLanguage() {
+export default async function ChooseLanguage() {
+  const languages = await listLanguages();
   return (
     <div className="language-landing">
       <header className="atlas-wrap atlas-header"><Brand entrance /></header>
       <main className="atlas-wrap atlas-main">
         <AtlasHero />
         <AtlasCatalog>
-          {LANGUAGES.map((language, index) => (
-            <LanguageCard key={language.code} language={language} index={index} />
+          {languages.map(({ language, disabled }, index) => (
+            <LanguageCard key={language.code} language={language} index={index} disabled={disabled} />
           ))}
         </AtlasCatalog>
         <ReviewMarquee reviews={REVIEWS} />

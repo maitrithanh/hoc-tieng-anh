@@ -26,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
 
         RateLimiter::for('ai', fn (Request $request): Limit => Limit::perMinute(12)->by($request->user()?->id ?? $request->ip()));
+        RateLimiter::for('feedback', fn (Request $request): Limit => Limit::perMinute(5)->by($request->user()?->id ?? $request->ip()));
         RateLimiter::for('register', fn (Request $request): Limit => Limit::perMinute(5)->by($request->ip()));
         RateLimiter::for('course-content', fn (Request $request): Limit => Limit::perMinute(90)->by($request->user()?->id ?? $request->ip()));
         RateLimiter::for('course-quiz', fn (Request $request): Limit => Limit::perMinute(40)->by($request->user()?->id ?? $request->ip()));

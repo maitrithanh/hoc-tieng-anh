@@ -6,6 +6,7 @@ use App\Http\Controllers\ListCoursesController;
 use App\Http\Controllers\ListSiteEffectsController;
 use App\Http\Controllers\ListUsersController;
 use App\Http\Controllers\ShowAvatarController;
+use App\Http\Controllers\StoreFeedbackController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
@@ -32,6 +33,7 @@ Route::prefix('courses/{course}')->controller(CourseContentController::class)->m
         });
     });
 });
+Route::post('feedback', StoreFeedbackController::class)->middleware('throttle:feedback');
 Route::get('avatars/{file}', ShowAvatarController::class)
     ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
     ->where('file', '[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}\.webp');

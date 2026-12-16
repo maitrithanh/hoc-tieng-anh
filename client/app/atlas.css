@@ -521,3 +521,11 @@
 .info-back { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 12px; border: 1px solid var(--atlas-rule); border-radius: 999px; background: var(--atlas-card); color: var(--atlas-ink); font-weight: 600; font-size: .9rem; text-decoration: none; }
 .info-back:hover { border-color: var(--atlas-accent); }
 .info-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+/* Khóa bị vô hiệu hóa trong CMS: vẫn thấy trên danh sách nhưng không bấm vào được. */
+.language-card.is-disabled { pointer-events: none; opacity: .55; filter: grayscale(.8); }
+.language-card.is-disabled::after { content: "Tạm đóng"; position: absolute; top: 14px; left: 14px; padding: 4px 12px; border-radius: 999px; background: #0b1612e6; color: #fff; font-size: .8rem; font-weight: 800; }
+
+/* Trang /gop-y: form gọn ở giữa thay vì kéo hết bề ngang. */
+.feedback-page { max-width: 720px; margin-inline: auto; padding-block: 24px 56px; }
+.feedback-page .feedback-panel { margin: 0; }

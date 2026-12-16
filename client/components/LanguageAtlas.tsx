@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { coursePath, type Language } from "@/lib/languages";
 import { rise, unfold, unfoldOnView } from "@/lib/motion";
 import { CourseLinkLoading } from "./AtlasCatalog";
@@ -37,7 +36,7 @@ export function AtlasHero() {
   );
 }
 
-export function LanguageCard({ language, index }: { language: Language; index: number }) {
+export function LanguageCard({ language, index, disabled = false }: { language: Language; index: number; disabled?: boolean }) {
   return (
     <MotionLi className="atlas-slot" {...unfoldOnView(index)}>
       <CourseEntryLink
@@ -46,7 +45,9 @@ export function LanguageCard({ language, index }: { language: Language; index: n
         whileTap={{ scale: 0.985 }}
         whileFocus={{ y: -3 }}
         transition={{ duration: 0.2, ease: [0.2, 0.65, 0.25, 1] }}
-        className="language-card"
+        className={disabled ? "language-card is-disabled" : "language-card"}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : undefined}
         data-course={language.code}
         href={coursePath(language.code)}
         aria-labelledby={`atlas-course-${language.code}`}

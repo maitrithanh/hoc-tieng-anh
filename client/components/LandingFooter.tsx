@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { coursePath, LANGUAGES } from "@/lib/languages";
+import { listLanguages } from "@/lib/course-page";
+import { coursePath } from "@/lib/languages";
 import Brand from "./Brand";
 
 /** Chân trang của trang chọn ngôn ngữ: thương hiệu, danh sách khóa học và lối tắt trong trang. */
-export default function LandingFooter() {
+export default async function LandingFooter() {
+  const languages = await listLanguages();
   return (
     <footer className="landing-footer">
       <div className="atlas-wrap landing-footer-grid">
@@ -13,7 +15,7 @@ export default function LandingFooter() {
         </div>
         <nav aria-label="Khóa học">
           <h2>Khóa học</h2>
-          {LANGUAGES.map((language) => (
+          {languages.filter((l) => !l.disabled).map(({ language }) => (
             <Link key={language.code} href={coursePath(language.code)}>{language.name}</Link>
           ))}
         </nav>

@@ -18,3 +18,8 @@ test-results/
 blob-report/
 .env.local
 # <<< qa-test-agent <<<
+
+# Tài nguyên Filament: sinh bởi `php artisan filament:upgrade` (composer post-autoload-dump)
+/server/public/css/filament/
+/server/public/js/filament/
+/server/public/fonts/filament/
