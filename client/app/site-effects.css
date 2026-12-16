@@ -1,0 +1,7 @@
+/* Hiệu ứng theo mùa toàn site (Giáng sinh, Tết): nằm trên nội dung nhưng dưới hộp thoại, không bắt chuột. */
+.site-fx { position: fixed; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; }
+.site-fx > div { position: absolute; inset: 0; }
+.site-fx-fall { position: absolute; inset: 0; }
+.site-fx-top { position: absolute; top: 0; left: 0; width: 100%; }
+@media (max-width: 560px) { .site-fx-top { width: 160%; left: -30%; } }
+@media print { .site-fx { display: none; } }

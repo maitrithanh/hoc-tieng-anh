@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import MotionProvider from "@/components/MotionProvider";
+import SiteEffects from "@/components/SiteEffects";
 import "./globals.css";
 import "./paper-icon.css";
 import "./desktop.css";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <MotionProvider>{children}</MotionProvider>
+        <SiteEffects />
       </body>
     </html>
   );

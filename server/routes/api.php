@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CourseContentController;
 use App\Http\Controllers\ListCoursesController;
+use App\Http\Controllers\ListSiteEffectsController;
 use App\Http\Controllers\ListUsersController;
 use App\Http\Controllers\ShowAvatarController;
 use App\Models\User;
@@ -17,6 +18,10 @@ Route::withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
         Route::get('courses', ListCoursesController::class);
         Route::get('courses/{course}/outline', [CourseContentController::class, 'outline'])->middleware('throttle:course-content');
     });
+// Hiệu ứng theo mùa: cache ngắn để bật/tắt có hiệu lực trong khoảng một phút.
+Route::withoutMiddleware(EnsureFrontendRequestsAreStateful::class)
+    ->middleware('cache.headers:public;max_age=60;s_maxage=60;etag')
+    ->get('site-effects', ListSiteEffectsController::class);
 Route::prefix('courses/{course}')->controller(CourseContentController::class)->middleware('throttle:course-content')->group(function (): void {
     Route::middleware('cache.headers:no_store;private')->group(function (): void {
         Route::get('daily-word', 'dailyWord');
